@@ -2,8 +2,21 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'PromptScore — Optimize AI prompts for text, image, and video',
-  description: 'Score and optimize AI prompts in seconds for text, image, and video workflows.',
+  title: 'PromptScore | Score and optimize AI prompts',
+  description:
+    'PromptScore helps teams score, rewrite, and improve AI prompts for text, image, and video workflows.',
+  openGraph: {
+    title: 'PromptScore | Score and optimize AI prompts',
+    description:
+      'Diagnose weak prompts, rewrite them with stronger structure, and compare before and after quality in one screen.',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'PromptScore | Score and optimize AI prompts',
+    description:
+      'Diagnose weak prompts, rewrite them with stronger structure, and compare before and after quality in one screen.',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,0 +1,18 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="256" height="256" rx="64" fill="#0A0A0F"/>
+  <circle cx="128" cy="118" r="54" fill="url(#planet)"/>
+  <ellipse cx="128" cy="128" rx="88" ry="26" transform="rotate(-14 128 128)" stroke="#4ADEAA" stroke-width="14"/>
+  <circle cx="106" cy="98" r="16" fill="url(#shine)" fill-opacity="0.82"/>
+  <defs>
+    <radialGradient id="planet" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(108 94) rotate(51.8438) scale(86.2776)">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="0.28" stop-color="#B5A5FF"/>
+      <stop offset="0.62" stop-color="#735DFA"/>
+      <stop offset="1" stop-color="#2E296B"/>
+    </radialGradient>
+    <radialGradient id="shine" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(106 98) rotate(90) scale(16)">
+      <stop stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>
