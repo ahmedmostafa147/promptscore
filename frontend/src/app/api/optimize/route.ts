@@ -13,20 +13,45 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+
     const res = await fetch(`${process.env.BACKEND_URL}/prompt/optimize`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ prompt: body.prompt, type: promptType }),
+      cache: 'no-store',
+      signal: controller.signal,
     });
 
-    const data = await res.json();
+    clearTimeout(timeout);
+
+    const raw = await res.text();
+    let data: any = null;
+
+    try {
+      data = raw ? JSON.parse(raw) : null;
+    } catch {
+      data = null;
+    }
 
     if (!res.ok) {
-      return NextResponse.json({ error: data.message || 'Backend error' }, { status: res.status });
+      return NextResponse.json(
+        { error: data?.message || data?.error || `Backend error (${res.status})` },
+        { status: res.status },
+      );
+    }
+
+    if (!data) {
+      return NextResponse.json({ error: 'Backend returned an invalid response' }, { status: 502 });
     }
 
     return NextResponse.json(data);
-  } catch (err) {
-    return NextResponse.json({ error: 'Could not reach backend' }, { status: 502 });
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      return NextResponse.json({ error: 'Backend request timed out' }, { status: 504 });
+    }
+
+    return NextResponse.json({ error: 'Could not reach backend service' }, { status: 502 });
   }
 }
