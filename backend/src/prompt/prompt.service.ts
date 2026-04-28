@@ -26,6 +26,7 @@ const SCORE_KEYS: ScoreKey[] = [
   'efficiency',
 ];
 const MODEL_TIMEOUT_MS = 20000;
+const DEFAULT_GEMINI_MODEL = 'gemini-flash-latest';
 
 const TYPE_GUIDANCE: Record<PromptType, { analysis: string; rewrite: string }> = {
   text: {
@@ -56,8 +57,10 @@ export class PromptService {
       console.warn('⚠️  GEMINI_API_KEY not set');
     }
 
+    const modelName = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
-    this.model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    this.model = genAI.getGenerativeModel({ model: modelName });
+    console.log(`PromptScore Gemini model: ${modelName}`);
   }
 
   private getAnalyzerPrompt(type: PromptType, prompt: string): string {
@@ -167,6 +170,23 @@ ${prompt}
 
       if (message === 'GEMINI_TIMEOUT') {
         throw new GatewayTimeoutException('Gemini request timed out');
+      }
+
+      if (
+        message.includes('429') ||
+        message.toLowerCase().includes('resource has been exhausted') ||
+        message.toLowerCase().includes('quota')
+      ) {
+        throw new ServiceUnavailableException('Gemini quota was exceeded or temporarily unavailable');
+      }
+
+      if (
+        message.includes('404') ||
+        message.toLowerCase().includes('not found') ||
+        message.toLowerCase().includes('not supported for generatecontent') ||
+        message.toLowerCase().includes('model')
+      ) {
+        throw new ServiceUnavailableException('Configured Gemini model is unavailable');
       }
 
       if (
