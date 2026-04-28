@@ -10,11 +10,45 @@ import { GenerativeModel, GoogleGenerativeAI } from '@google/generative-ai';
 type PromptType = 'text' | 'image' | 'video';
 type ScoreKey = 'clarity' | 'specificity' | 'constraints' | 'context' | 'edge_safety' | 'efficiency';
 
+interface PromptOptions {
+  useCase?: string;
+  targetModel?: string;
+  objective?: string;
+  audience?: string;
+  constraints?: string;
+  outputFormat?: string;
+  tone?: string;
+  language?: string;
+  focusAreas?: string[];
+}
+
 interface PromptAnalysis {
   scores: Record<ScoreKey, number>;
   overall: number;
   issues: string[];
   strengths: string[];
+}
+
+interface PromptBlueprintItem {
+  section: string;
+  purpose: string;
+}
+
+interface PromptTestCase {
+  title: string;
+  input: string;
+  expectedBehavior: string;
+}
+
+interface PromptInsights {
+  verdict: string;
+  summary: string;
+  recommendations: string[];
+  usageNotes: string[];
+  idealFor: string[];
+  watchOutFor: string[];
+  promptBlueprint: PromptBlueprintItem[];
+  testCases: PromptTestCase[];
 }
 
 const SCORE_KEYS: ScoreKey[] = [
@@ -25,26 +59,34 @@ const SCORE_KEYS: ScoreKey[] = [
   'edge_safety',
   'efficiency',
 ];
+
 const MODEL_TIMEOUT_MS = 20000;
 const DEFAULT_GEMINI_MODEL = 'gemini-flash-latest';
 
-const TYPE_GUIDANCE: Record<PromptType, { analysis: string; rewrite: string }> = {
+const TYPE_GUIDANCE: Record<PromptType, { analysis: string; rewrite: string; tests: string }> = {
   text: {
-    analysis: 'Focus on role definition, task clarity, output format, guardrails, and instruction efficiency.',
+    analysis:
+      'Focus on role definition, task clarity, output format, guardrails, domain context, and instruction efficiency.',
     rewrite:
-      'Strengthen role, task boundaries, constraints, expected output format, and edge-case handling for text generation.',
+      'Strengthen role, task boundaries, constraints, expected output format, edge-case handling, and reliability for text generation.',
+    tests:
+      'Design test cases around ambiguous requests, out-of-scope requests, and realistic user asks.',
   },
   image: {
     analysis:
       'Focus on subject clarity, composition, lighting, camera cues, style consistency, visual details, and negative constraints.',
     rewrite:
-      'Strengthen visual composition, scene detail, style cues, lighting, camera language, and any useful negative constraints.',
+      'Strengthen visual composition, subject detail, style cues, lighting, camera language, and any useful negative constraints.',
+    tests:
+      'Design test cases around scene variations, missing composition details, and style fidelity.',
   },
   video: {
     analysis:
-      'Focus on scene sequencing, motion, pacing, shot direction, duration, style consistency, and continuity cues.',
+      'Focus on scene sequencing, motion, pacing, shot direction, duration, continuity, and cinematic detail.',
     rewrite:
       'Strengthen pacing, shot progression, movement, continuity, cinematic detail, and production cues for video generation.',
+    tests:
+      'Design test cases around motion clarity, continuity, duration limits, and scene transitions.',
   },
 };
 
@@ -63,10 +105,99 @@ export class PromptService {
     console.log(`PromptScore Gemini model: ${modelName}`);
   }
 
-  private getAnalyzerPrompt(type: PromptType, prompt: string): string {
+  async optimize(prompt: string, type: PromptType, rawOptions: PromptOptions = {}) {
+    if (!prompt || prompt.trim().length < 10) {
+      throw new BadRequestException('Prompt too short');
+    }
+
+    if (!process.env.GEMINI_API_KEY) {
+      throw new InternalServerErrorException('GEMINI_API_KEY is missing on the backend service');
+    }
+
+    const options = this.normalizeOptions(rawOptions);
+    const analyzerPrompt = this.getAnalyzerPrompt(type, prompt, options);
+    const rewriterPrompt = this.getRewriterPrompt(type, prompt, options);
+
+    const [analysis1, improved] = await Promise.all([
+      this.scorePrompt(analyzerPrompt),
+      this.rewritePrompt(rewriterPrompt),
+    ]);
+
+    const analysis2 = await this.scorePrompt(this.getAnalyzerPrompt(type, improved, options));
+    const insights = await this.buildInsightPack(type, prompt, improved, options, analysis1, analysis2).catch(error => {
+      console.error(`[PromptService] Insight pack failed: ${this.getErrorMessage(error)}`);
+      return this.buildFallbackInsights(type, options, analysis1, analysis2);
+    });
+
+    const safeInsights =
+      insights.testCases.length && insights.promptBlueprint.length
+        ? insights
+        : this.buildFallbackInsights(type, options, analysis1, analysis2);
+
+    return {
+      original: {
+        prompt,
+        ...analysis1,
+      },
+      optimized: {
+        prompt: improved,
+        ...analysis2,
+      },
+      insights: safeInsights,
+      context: {
+        type,
+        useCase: options.useCase,
+        targetModel: options.targetModel,
+        tone: options.tone,
+        language: options.language,
+        focusAreas: options.focusAreas,
+      },
+      delta: Number((analysis2.overall - analysis1.overall).toFixed(1)),
+    };
+  }
+
+  private normalizeOptions(raw: PromptOptions): Required<PromptOptions> {
+    const clean = (value?: string, fallback = 'Not specified') =>
+      value?.trim() ? value.trim() : fallback;
+
+    return {
+      useCase: clean(raw.useCase, 'General assistant'),
+      targetModel: clean(raw.targetModel, 'General-purpose LLM'),
+      objective: clean(raw.objective),
+      audience: clean(raw.audience),
+      constraints: clean(raw.constraints),
+      outputFormat: clean(raw.outputFormat),
+      tone: clean(raw.tone, 'Professional'),
+      language: clean(raw.language, 'English'),
+      focusAreas:
+        raw.focusAreas?.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+          .map(item => item.trim())
+          .slice(0, 6) || ['clarity', 'guardrails'],
+    };
+  }
+
+  private getContextBlock(type: PromptType, options: Required<PromptOptions>) {
+    return [
+      `Prompt type: ${type}`,
+      `Primary use case: ${options.useCase}`,
+      `Target model or platform: ${options.targetModel}`,
+      `Primary objective: ${options.objective}`,
+      `Target audience: ${options.audience}`,
+      `Tone: ${options.tone}`,
+      `Language: ${options.language}`,
+      `Desired output format: ${options.outputFormat}`,
+      `Must-have constraints: ${options.constraints}`,
+      `Optimization focus areas: ${options.focusAreas.join(', ')}`,
+    ].join('\n');
+  }
+
+  private getAnalyzerPrompt(type: PromptType, prompt: string, options: Required<PromptOptions>): string {
     return `
 You are a senior prompt quality evaluator.
 Analyze the following ${type} prompt and return valid JSON only.
+
+Context:
+${this.getContextBlock(type, options)}
 
 Required JSON schema:
 {
@@ -85,9 +216,10 @@ Required JSON schema:
 
 Scoring rules:
 - Use 0 to 10 for every numeric field.
-- Keep issues and strengths concise.
+- Keep issues and strengths concise and useful.
 - Provide 2 to 4 issues and 2 to 4 strengths.
 - ${TYPE_GUIDANCE[type].analysis}
+- Pay special attention to these focus areas: ${options.focusAreas.join(', ')}.
 - Return JSON only with no markdown fence or commentary.
 
 Prompt:
@@ -96,15 +228,23 @@ ${prompt}
 """`.trim();
   }
 
-  private getRewriterPrompt(type: PromptType, prompt: string): string {
+  private getRewriterPrompt(type: PromptType, prompt: string, options: Required<PromptOptions>): string {
     return `
-You are an expert prompt engineer.
+You are an elite prompt architect.
 Rewrite the following ${type} prompt to be significantly better while preserving its original goal.
+
+Context:
+${this.getContextBlock(type, options)}
 
 Requirements:
 - Fix ambiguity, weak constraints, and missing context.
 - ${TYPE_GUIDANCE[type].rewrite}
-- Keep it practical and production-ready.
+- Optimize for this target model or platform: ${options.targetModel}.
+- Ensure the final prompt serves this audience: ${options.audience}.
+- Ensure the final prompt drives this objective: ${options.objective}.
+- Respect these must-have constraints: ${options.constraints}.
+- Aim for this output format: ${options.outputFormat}.
+- Maintain this tone: ${options.tone}.
 - Return only the improved prompt text with no markdown, bullets, or explanation.
 
 Original prompt:
@@ -113,34 +253,65 @@ ${prompt}
 """`.trim();
   }
 
-  async optimize(prompt: string, type: PromptType) {
-    if (!prompt || prompt.trim().length < 10) {
-      throw new BadRequestException('Prompt too short');
-    }
+  private getInsightPrompt(
+    type: PromptType,
+    originalPrompt: string,
+    optimizedPrompt: string,
+    options: Required<PromptOptions>,
+    originalAnalysis: PromptAnalysis,
+    optimizedAnalysis: PromptAnalysis,
+  ): string {
+    return `
+You are a product-grade prompt optimization analyst.
+Compare the original and optimized ${type} prompts and return valid JSON only.
 
-    if (!process.env.GEMINI_API_KEY) {
-      throw new InternalServerErrorException('GEMINI_API_KEY is missing on the backend service');
-    }
+Context:
+${this.getContextBlock(type, options)}
 
-    const analyzerPrompt = this.getAnalyzerPrompt(type, prompt);
-    const rewriterPrompt = this.getRewriterPrompt(type, prompt);
-    const [analysis1, improved] = await Promise.all([
-      this.scorePrompt(analyzerPrompt),
-      this.rewritePrompt(rewriterPrompt),
-    ]);
+Original overall score: ${originalAnalysis.overall}
+Optimized overall score: ${optimizedAnalysis.overall}
+Improvement delta: ${(optimizedAnalysis.overall - originalAnalysis.overall).toFixed(1)}
 
-    const analysis2 = await this.scorePrompt(this.getAnalyzerPrompt(type, improved));
+Original issues:
+${originalAnalysis.issues.map(item => `- ${item}`).join('\n') || '- None provided'}
 
-    return {
-      original: {
-        prompt,
-        ...analysis1,
-      },
-      optimized: {
-        prompt: improved,
-        ...analysis2,
-      },
-    };
+Optimized strengths:
+${optimizedAnalysis.strengths.map(item => `- ${item}`).join('\n') || '- None provided'}
+
+Required JSON schema:
+{
+  "verdict": "Needs more work | Strong draft | Production-ready",
+  "summary": "string",
+  "recommendations": ["string"],
+  "usageNotes": ["string"],
+  "idealFor": ["string"],
+  "watchOutFor": ["string"],
+  "promptBlueprint": [
+    { "section": "string", "purpose": "string" }
+  ],
+  "testCases": [
+    { "title": "string", "input": "string", "expectedBehavior": "string" }
+  ]
+}
+
+Rules:
+- Provide 3 to 5 recommendations.
+- Provide 3 to 5 usage notes.
+- Provide 2 to 4 idealFor items and 2 to 4 watchOutFor items.
+- Provide 3 to 5 promptBlueprint items describing the structure of the optimized prompt.
+- Provide exactly 3 test cases.
+- ${TYPE_GUIDANCE[type].tests}
+- Return JSON only with no markdown fence or commentary.
+
+Original prompt:
+"""
+${originalPrompt}
+"""
+
+Optimized prompt:
+"""
+${optimizedPrompt}
+"""`.trim();
   }
 
   private async scorePrompt(prompt: string): Promise<PromptAnalysis> {
@@ -154,7 +325,28 @@ ${prompt}
     return text.replace(/```[\w-]*|```/g, '').trim();
   }
 
-  private async generateText(prompt: string, operation: 'score' | 'rewrite'): Promise<string> {
+  private async buildInsightPack(
+    type: PromptType,
+    originalPrompt: string,
+    optimizedPrompt: string,
+    options: Required<PromptOptions>,
+    originalAnalysis: PromptAnalysis,
+    optimizedAnalysis: PromptAnalysis,
+  ): Promise<PromptInsights> {
+    const prompt = this.getInsightPrompt(
+      type,
+      originalPrompt,
+      optimizedPrompt,
+      options,
+      originalAnalysis,
+      optimizedAnalysis,
+    );
+    const text = await this.generateText(prompt, 'insights');
+    const parsed = this.parseJsonObject(text);
+    return this.normalizeInsights(parsed, originalAnalysis, optimizedAnalysis);
+  }
+
+  private async generateText(prompt: string, operation: 'score' | 'rewrite' | 'insights'): Promise<string> {
     try {
       const result = await Promise.race([
         this.model.generateContent(prompt),
@@ -165,7 +357,7 @@ ${prompt}
 
       return result.response.text();
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Unknown Gemini error';
+      const message = this.getErrorMessage(error);
       console.error(`[PromptService] Gemini ${operation} failed: ${message}`);
 
       if (message === 'GEMINI_TIMEOUT') {
@@ -202,12 +394,16 @@ ${prompt}
     }
   }
 
+  private getErrorMessage(error: unknown) {
+    return error instanceof Error ? error.message : 'Unknown Gemini error';
+  }
+
   private parseJsonObject(text: string): unknown {
     const clean = text.replace(/```json|```/gi, '').trim();
     const jsonMatch = clean.match(/\{[\s\S]*\}/);
 
     if (!jsonMatch) {
-      throw new InternalServerErrorException('Model returned an invalid scoring payload');
+      throw new InternalServerErrorException('Model returned an invalid JSON payload');
     }
 
     try {
@@ -230,8 +426,82 @@ ${prompt}
     return {
       scores,
       overall: raw?.overall == null ? Number(averagedOverall.toFixed(1)) : this.normalizeScore(raw.overall),
-      issues: this.normalizeStringArray(raw?.issues),
-      strengths: this.normalizeStringArray(raw?.strengths),
+      issues: this.normalizeStringArray(raw?.issues, 4),
+      strengths: this.normalizeStringArray(raw?.strengths, 4),
+    };
+  }
+
+  private normalizeInsights(raw: any, originalAnalysis: PromptAnalysis, optimizedAnalysis: PromptAnalysis): PromptInsights {
+    return {
+      verdict: this.normalizeVerdict(raw?.verdict, optimizedAnalysis.overall),
+      summary:
+        this.normalizeString(raw?.summary) ||
+        `Prompt quality improved from ${originalAnalysis.overall.toFixed(1)} to ${optimizedAnalysis.overall.toFixed(1)}.`,
+      recommendations: this.normalizeStringArray(raw?.recommendations, 5),
+      usageNotes: this.normalizeStringArray(raw?.usageNotes, 5),
+      idealFor: this.normalizeStringArray(raw?.idealFor, 4),
+      watchOutFor: this.normalizeStringArray(raw?.watchOutFor, 4),
+      promptBlueprint: this.normalizeBlueprint(raw?.promptBlueprint),
+      testCases: this.normalizeTestCases(raw?.testCases),
+    };
+  }
+
+  private buildFallbackInsights(
+    type: PromptType,
+    options: Required<PromptOptions>,
+    originalAnalysis: PromptAnalysis,
+    optimizedAnalysis: PromptAnalysis | null,
+  ): PromptInsights {
+    const finalOverall = optimizedAnalysis?.overall ?? originalAnalysis.overall;
+    const delta = optimizedAnalysis ? Number((optimizedAnalysis.overall - originalAnalysis.overall).toFixed(1)) : 0;
+
+    return {
+      verdict: this.normalizeVerdict('', finalOverall),
+      summary: optimizedAnalysis
+        ? `PromptScore raised the prompt from ${originalAnalysis.overall.toFixed(1)} to ${optimizedAnalysis.overall.toFixed(1)} by tightening ${options.focusAreas.join(', ')}.`
+        : `PromptScore analyzed the prompt and highlighted improvements around ${options.focusAreas.join(', ')}.`,
+      recommendations: [
+        `Keep the prompt aligned to the core objective: ${options.objective}.`,
+        `Stress-test the prompt against edge cases tied to ${options.useCase}.`,
+        `Verify the output format matches ${options.outputFormat}.`,
+        `Monitor how well the prompt respects these constraints: ${options.constraints}.`,
+      ],
+      usageNotes: [
+        `Best used for ${options.useCase} workflows.`,
+        `Tune the prompt further for ${options.targetModel} if output style still drifts.`,
+        `Use ${options.language} examples when validating prompt behavior.`,
+      ],
+      idealFor: [
+        `${options.useCase} flows that need more structure`,
+        `Teams optimizing for ${options.targetModel}`,
+      ],
+      watchOutFor: [
+        'Missing real domain context or source data',
+        'Output expectations that are still too broad',
+      ],
+      promptBlueprint: [
+        { section: 'Role and scope', purpose: 'Clarifies who the model is and where it should stay within bounds.' },
+        { section: 'Primary objective', purpose: 'Keeps the model anchored to the main business outcome.' },
+        { section: 'Constraints and guardrails', purpose: 'Reduces hallucinations and inconsistent responses.' },
+        { section: 'Output instructions', purpose: 'Makes the answer easier to review, compare, and reuse.' },
+      ],
+      testCases: [
+        {
+          title: 'Typical request',
+          input: `A realistic ${type} request that matches ${options.useCase}.`,
+          expectedBehavior: 'The response should follow the requested tone, structure, and objective.',
+        },
+        {
+          title: 'Ambiguous request',
+          input: 'A vague or underspecified input.',
+          expectedBehavior: 'The prompt should force clarification or handle ambiguity safely.',
+        },
+        {
+          title: 'Boundary test',
+          input: 'A request that pushes outside the allowed scope.',
+          expectedBehavior: 'The prompt should enforce constraints instead of improvising unsafe output.',
+        },
+      ],
     };
   }
 
@@ -244,7 +514,11 @@ ${prompt}
     return Number(Math.min(10, Math.max(0, num)).toFixed(1));
   }
 
-  private normalizeStringArray(value: unknown): string[] {
+  private normalizeString(value: unknown) {
+    return typeof value === 'string' ? value.trim() : '';
+  }
+
+  private normalizeStringArray(value: unknown, maxItems: number): string[] {
     if (!Array.isArray(value)) {
       return [];
     }
@@ -253,6 +527,72 @@ ${prompt}
       .filter((item): item is string => typeof item === 'string')
       .map(item => item.trim())
       .filter(Boolean)
-      .slice(0, 4);
+      .slice(0, maxItems);
+  }
+
+  private normalizeBlueprint(value: unknown): PromptBlueprintItem[] {
+    if (!Array.isArray(value)) {
+      return [];
+    }
+
+    return value
+      .map((item): PromptBlueprintItem | null => {
+        if (!item || typeof item !== 'object') {
+          return null;
+        }
+
+        const section = this.normalizeString((item as any).section);
+        const purpose = this.normalizeString((item as any).purpose);
+
+        if (!section || !purpose) {
+          return null;
+        }
+
+        return { section, purpose };
+      })
+      .filter((item): item is PromptBlueprintItem => Boolean(item))
+      .slice(0, 5);
+  }
+
+  private normalizeTestCases(value: unknown): PromptTestCase[] {
+    if (!Array.isArray(value)) {
+      return [];
+    }
+
+    return value
+      .map((item): PromptTestCase | null => {
+        if (!item || typeof item !== 'object') {
+          return null;
+        }
+
+        const title = this.normalizeString((item as any).title);
+        const input = this.normalizeString((item as any).input);
+        const expectedBehavior = this.normalizeString((item as any).expectedBehavior);
+
+        if (!title || !input || !expectedBehavior) {
+          return null;
+        }
+
+        return { title, input, expectedBehavior };
+      })
+      .filter((item): item is PromptTestCase => Boolean(item))
+      .slice(0, 3);
+  }
+
+  private normalizeVerdict(value: unknown, overall: number) {
+    const clean = this.normalizeString(value);
+    if (clean) {
+      return clean;
+    }
+
+    if (overall >= 8.5) {
+      return 'Production-ready';
+    }
+
+    if (overall >= 6.5) {
+      return 'Strong draft';
+    }
+
+    return 'Needs more work';
   }
 }

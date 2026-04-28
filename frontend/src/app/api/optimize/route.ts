@@ -87,7 +87,19 @@ export async function POST(req: NextRequest) {
     const res = await fetch(`${backendUrl}/prompt/optimize`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: body.prompt, type: promptType }),
+      body: JSON.stringify({
+        prompt: body.prompt,
+        type: promptType,
+        useCase: body.useCase,
+        targetModel: body.targetModel,
+        objective: body.objective,
+        audience: body.audience,
+        constraints: body.constraints,
+        outputFormat: body.outputFormat,
+        tone: body.tone,
+        language: body.language,
+        focusAreas: body.focusAreas,
+      }),
       cache: 'no-store',
       signal: controller.signal,
     });
