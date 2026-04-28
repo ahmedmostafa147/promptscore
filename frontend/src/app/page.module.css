@@ -472,6 +472,170 @@
   max-width: 620px;
 }
 
+.toolToolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  margin-bottom: 18px;
+}
+
+.inlineToggle {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(124, 106, 247, 0.28);
+  background: rgba(124, 106, 247, 0.08);
+  color: #d8d0ff;
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.inlineHint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.controlGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.controlCard {
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.controlCardWide {
+  grid-column: span 2;
+}
+
+.controlCardFull {
+  grid-column: 1 / -1;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-family: var(--mono);
+}
+
+.fieldInput,
+.fieldSelect,
+.fieldTextarea {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 10, 15, 0.85);
+  color: var(--text);
+  padding: 12px 14px;
+  font-size: 13px;
+  font-family: var(--body);
+}
+
+.fieldSelect {
+  appearance: none;
+}
+
+.fieldTextarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.fieldInput:focus,
+.fieldSelect:focus,
+.fieldTextarea:focus {
+  outline: none;
+  border-color: rgba(124, 106, 247, 0.55);
+}
+
+.focusWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.focusChip {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.focusChipActive {
+  color: var(--text);
+  border-color: rgba(74, 222, 170, 0.45);
+  background: rgba(74, 222, 170, 0.1);
+}
+
+.recentPanel {
+  margin-bottom: 18px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.recentHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.recentHint {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.recentList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.recentItem {
+  text-align: left;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 10, 15, 0.72);
+  cursor: pointer;
+  color: var(--text);
+}
+
+.recentItem strong,
+.recentItem span {
+  display: block;
+}
+
+.recentItem strong {
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.recentItem span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
 .promptBox {
   margin-top: 18px;
   background: rgba(10, 10, 15, 0.72);
@@ -669,6 +833,63 @@
   margin-top: 26px;
 }
 
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.summaryCard,
+.insightCard,
+.blueprintCard,
+.testCard {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.summaryLabel,
+.dualListLabel {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-family: var(--mono);
+}
+
+.summaryValue {
+  display: block;
+  font-family: var(--sans);
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  margin-bottom: 8px;
+}
+
+.summaryCard p {
+  color: #b8bad2;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.contextTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.contextTag {
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(124, 106, 247, 0.1);
+  color: #d9d1ff;
+  font-size: 11px;
+}
+
 .subSectionLabel {
   display: block;
   margin-bottom: 12px;
@@ -761,6 +982,12 @@
   font-size: 11px;
 }
 
+.copyActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .copyBtn:hover {
   background: rgba(124, 106, 247, 0.12);
 }
@@ -768,6 +995,48 @@
 .rewriteWrap,
 .notesWrap {
   margin-top: 20px;
+}
+
+.insightGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.insightList {
+  display: grid;
+  gap: 10px;
+  padding-left: 18px;
+  color: #d6d7e9;
+  line-height: 1.7;
+  font-size: 13px;
+}
+
+.dualList {
+  display: grid;
+  gap: 16px;
+}
+
+.blueprintGrid,
+.testGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.blueprintCard h4,
+.testCard h4 {
+  font-family: var(--sans);
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.blueprintCard p,
+.testCard p {
+  color: #b8bad2;
+  font-size: 13px;
+  line-height: 1.7;
 }
 
 .tags {
@@ -868,6 +1137,14 @@
   .metricRow {
     grid-template-columns: 1fr;
   }
+
+  .summaryGrid,
+  .insightGrid,
+  .blueprintGrid,
+  .testGrid,
+  .recentList {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 820px) {
@@ -888,6 +1165,15 @@
   .finalCta {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .controlGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .controlCardWide,
+  .controlCardFull {
+    grid-column: auto;
   }
 }
 
@@ -929,6 +1215,12 @@
     grid-template-columns: 1fr;
   }
 
+  .toolToolbar,
+  .recentHeader,
+  .copyActions {
+    align-items: flex-start;
+  }
+
   .promptBoxHeader {
     align-items: flex-start;
   }
@@ -958,5 +1250,9 @@
 
   .stepsWrap {
     gap: 12px;
+  }
+
+  .summaryGrid {
+    grid-template-columns: 1fr;
   }
 }

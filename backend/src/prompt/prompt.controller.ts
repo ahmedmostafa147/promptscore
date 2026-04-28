@@ -58,7 +58,7 @@ export class PromptController {
 
   @Post('optimize')
   @HttpCode(200)
-  async optimize(@Body() body: OptimizeDto) {
+  async optimize(@Body() body: OptimizeDto): Promise<any> {
     return this.promptService.optimize(body.prompt, body.type ?? 'text', {
       useCase: body.useCase,
       targetModel: body.targetModel,
