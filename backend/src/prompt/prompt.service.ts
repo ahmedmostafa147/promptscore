@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  GatewayTimeoutException,
+  Injectable,
+  InternalServerErrorException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { GenerativeModel, GoogleGenerativeAI } from '@google/generative-ai';
 
 type PromptType = 'text' | 'image' | 'video';
@@ -19,6 +25,7 @@ const SCORE_KEYS: ScoreKey[] = [
   'edge_safety',
   'efficiency',
 ];
+const MODEL_TIMEOUT_MS = 20000;
 
 const TYPE_GUIDANCE: Record<PromptType, { analysis: string; rewrite: string }> = {
   text: {
@@ -108,6 +115,10 @@ ${prompt}
       throw new BadRequestException('Prompt too short');
     }
 
+    if (!process.env.GEMINI_API_KEY) {
+      throw new InternalServerErrorException('GEMINI_API_KEY is missing on the backend service');
+    }
+
     const analyzerPrompt = this.getAnalyzerPrompt(type, prompt);
     const rewriterPrompt = this.getRewriterPrompt(type, prompt);
     const [analysis1, improved] = await Promise.all([
@@ -130,15 +141,45 @@ ${prompt}
   }
 
   private async scorePrompt(prompt: string): Promise<PromptAnalysis> {
-    const result = await this.model.generateContent(prompt);
-    const text = result.response.text();
+    const text = await this.generateText(prompt, 'score');
     const parsed = this.parseJsonObject(text);
     return this.normalizeAnalysis(parsed);
   }
 
   private async rewritePrompt(prompt: string): Promise<string> {
-    const result = await this.model.generateContent(prompt);
-    return result.response.text().replace(/```[\w-]*|```/g, '').trim();
+    const text = await this.generateText(prompt, 'rewrite');
+    return text.replace(/```[\w-]*|```/g, '').trim();
+  }
+
+  private async generateText(prompt: string, operation: 'score' | 'rewrite'): Promise<string> {
+    try {
+      const result = await Promise.race([
+        this.model.generateContent(prompt),
+        new Promise<never>((_, reject) => {
+          setTimeout(() => reject(new Error('GEMINI_TIMEOUT')), MODEL_TIMEOUT_MS);
+        }),
+      ]);
+
+      return result.response.text();
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Unknown Gemini error';
+      console.error(`[PromptService] Gemini ${operation} failed: ${message}`);
+
+      if (message === 'GEMINI_TIMEOUT') {
+        throw new GatewayTimeoutException('Gemini request timed out');
+      }
+
+      if (
+        message.toLowerCase().includes('api key') ||
+        message.includes('403') ||
+        message.toLowerCase().includes('permission') ||
+        message.toLowerCase().includes('unauthorized')
+      ) {
+        throw new ServiceUnavailableException('Gemini API key is invalid or missing permissions');
+      }
+
+      throw new ServiceUnavailableException('Gemini request failed');
+    }
   }
 
   private parseJsonObject(text: string): unknown {
