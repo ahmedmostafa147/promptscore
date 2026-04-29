@@ -152,7 +152,7 @@ export class GeminiKeyPool {
 
   private mapToOpenRouterModel(geminiModel: string): string {
     const map: Record<string, string> = {
-      'gemini-2.5-flash': 'google/gemini-2.5-flash-preview',
+      'gemini-2.5-flash': 'google/gemini-2.5-flash',
       'gemini-2.0-flash': 'google/gemini-2.0-flash-001',
       'gemini-flash-latest': 'google/gemini-2.0-flash-001',
       'gemini-pro': 'google/gemini-pro',
