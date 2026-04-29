@@ -1,0 +1,127 @@
+.hero {
+  padding: 56px 0 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(124, 106, 247, 0.22);
+  background: rgba(124, 106, 247, 0.1);
+  color: #cbc1ff;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 10px;
+  font-family: var(--mono);
+}
+
+.title {
+  font-family: var(--sans);
+  font-size: clamp(2.6rem, 5.5vw, 4.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.06em;
+  max-width: 16ch;
+}
+
+.subtitle {
+  color: #b8bad2;
+  line-height: 1.8;
+  font-size: 15px;
+  max-width: 56ch;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.btnPrimary,
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 13px;
+  text-decoration: none;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btnPrimary {
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, var(--accent), #4e91ff);
+  color: #fff;
+  cursor: pointer;
+}
+
+.btnPrimary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(124, 106, 247, 0.3);
+}
+
+.btnGhost {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.btnGhost:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.trustBadges {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: var(--mono);
+  letter-spacing: 0.02em;
+}
+
+.trustBadges span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  color: rgba(124, 106, 247, 0.6);
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 36px 0 28px;
+  }
+
+  .title {
+    max-width: 100%;
+  }
+
+  .actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btnPrimary,
+  .btnGhost {
+    width: 100%;
+  }
+}

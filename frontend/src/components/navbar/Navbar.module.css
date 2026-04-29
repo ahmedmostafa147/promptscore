@@ -1,0 +1,115 @@
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 18px;
+  margin-bottom: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  background: rgba(10, 10, 15, 0.72);
+  backdrop-filter: blur(16px);
+  position: sticky;
+  top: 18px;
+  z-index: 20;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.logoMark {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logoCore {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #f6ecff 0%, #a692ff 32%, #6a56ef 68%, #372f7d 100%);
+  box-shadow: 0 0 18px rgba(124, 106, 247, 0.45);
+}
+
+.logoRing {
+  position: absolute;
+  width: 40px;
+  height: 14px;
+  border: 2px solid rgba(74, 222, 170, 0.8);
+  border-radius: 999px;
+  transform: rotate(-18deg);
+}
+
+.brandText {
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+
+.brandText span {
+  color: var(--accent2);
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.navLinks a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 12px;
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+  transition: color 0.16s ease;
+}
+
+.navLinks a:hover {
+  color: var(--text);
+}
+
+.navCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 12px;
+  text-decoration: none;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, var(--accent), #4e91ff);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.navCta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(124, 106, 247, 0.3);
+}
+
+@media (max-width: 820px) {
+  .nav {
+    position: static;
+    flex-wrap: wrap;
+  }
+
+  .navLinks {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
