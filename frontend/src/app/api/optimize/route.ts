@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
+// Force Vercel to allow up to 60 seconds (Hobby tier maximum) instead of the 15s default
+export const maxDuration = 60;
+
 function getBackendBaseUrl() {
   return process.env.BACKEND_URL?.trim().replace(/\/+$/, "") || "";
 }
