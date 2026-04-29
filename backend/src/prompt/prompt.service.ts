@@ -60,8 +60,10 @@ const SCORE_KEYS: ScoreKey[] = [
   'efficiency',
 ];
 
-const MODEL_TIMEOUT_MS = 20000;
-const DEFAULT_GEMINI_MODEL = 'gemini-flash-latest';
+const MODEL_TIMEOUT_MS = 30000;
+const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const MAX_RETRIES = 3;
+const INITIAL_RETRY_DELAY_MS = 5000;
 
 const TYPE_GUIDANCE: Record<PromptType, { analysis: string; rewrite: string; tests: string }> = {
   text: {
@@ -118,10 +120,8 @@ export class PromptService {
     const analyzerPrompt = this.getAnalyzerPrompt(type, prompt, options);
     const rewriterPrompt = this.getRewriterPrompt(type, prompt, options);
 
-    const [analysis1, improved] = await Promise.all([
-      this.scorePrompt(analyzerPrompt),
-      this.rewritePrompt(rewriterPrompt),
-    ]);
+    const analysis1 = await this.scorePrompt(analyzerPrompt);
+    const improved = await this.rewritePrompt(rewriterPrompt);
 
     const analysis2 = await this.scorePrompt(this.getAnalyzerPrompt(type, improved, options));
     const insights = await this.buildInsightPack(type, prompt, improved, options, analysis1, analysis2).catch(error => {
@@ -346,52 +346,85 @@ ${optimizedPrompt}
     return this.normalizeInsights(parsed, originalAnalysis, optimizedAnalysis);
   }
 
+  private isRateLimitError(message: string): boolean {
+    return (
+      message.includes('429') ||
+      message.toLowerCase().includes('resource has been exhausted') ||
+      message.toLowerCase().includes('quota') ||
+      message.toLowerCase().includes('rate limit')
+    );
+  }
+
+  private async sleep(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
   private async generateText(prompt: string, operation: 'score' | 'rewrite' | 'insights'): Promise<string> {
-    try {
-      const result = await Promise.race([
-        this.model.generateContent(prompt),
-        new Promise<never>((_, reject) => {
-          setTimeout(() => reject(new Error('GEMINI_TIMEOUT')), MODEL_TIMEOUT_MS);
-        }),
-      ]);
+    let lastError: unknown = null;
 
-      return result.response.text();
-    } catch (error: unknown) {
-      const message = this.getErrorMessage(error);
-      console.error(`[PromptService] Gemini ${operation} failed: ${message}`);
+    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+      try {
+        const result = await Promise.race([
+          this.model.generateContent(prompt),
+          new Promise<never>((_, reject) => {
+            setTimeout(() => reject(new Error('GEMINI_TIMEOUT')), MODEL_TIMEOUT_MS);
+          }),
+        ]);
 
-      if (message === 'GEMINI_TIMEOUT') {
-        throw new GatewayTimeoutException('Gemini request timed out');
+        return result.response.text();
+      } catch (error: unknown) {
+        lastError = error;
+        const message = this.getErrorMessage(error);
+
+        if (this.isRateLimitError(message) && attempt < MAX_RETRIES - 1) {
+          const retryMatch = message.match(/retry in ([\d.]+)s/i);
+          const serverDelay = retryMatch ? parseFloat(retryMatch[1]) * 1000 : 0;
+          const backoffDelay = INITIAL_RETRY_DELAY_MS * Math.pow(2, attempt);
+          const delay = Math.max(serverDelay, backoffDelay);
+
+          console.warn(
+            `[PromptService] Gemini ${operation} rate-limited (attempt ${attempt + 1}/${MAX_RETRIES}). Retrying in ${Math.round(delay / 1000)}s...`,
+          );
+          await this.sleep(delay);
+          continue;
+        }
+
+        break;
       }
-
-      if (
-        message.includes('429') ||
-        message.toLowerCase().includes('resource has been exhausted') ||
-        message.toLowerCase().includes('quota')
-      ) {
-        throw new ServiceUnavailableException('Gemini quota was exceeded or temporarily unavailable');
-      }
-
-      if (
-        message.includes('404') ||
-        message.toLowerCase().includes('not found') ||
-        message.toLowerCase().includes('not supported for generatecontent') ||
-        message.toLowerCase().includes('model')
-      ) {
-        throw new ServiceUnavailableException('Configured Gemini model is unavailable');
-      }
-
-      if (
-        message.toLowerCase().includes('api key') ||
-        message.includes('403') ||
-        message.toLowerCase().includes('permission') ||
-        message.toLowerCase().includes('unauthorized')
-      ) {
-        throw new ServiceUnavailableException('Gemini API key is invalid or missing permissions');
-      }
-
-      throw new ServiceUnavailableException('Gemini request failed');
     }
+
+    const message = this.getErrorMessage(lastError);
+    console.error(`[PromptService] Gemini ${operation} failed after ${MAX_RETRIES} attempts: ${message}`);
+
+    if (message === 'GEMINI_TIMEOUT') {
+      throw new GatewayTimeoutException('Gemini request timed out');
+    }
+
+    if (this.isRateLimitError(message)) {
+      throw new ServiceUnavailableException(
+        'Gemini quota temporarily exceeded. Please wait a moment and try again.',
+      );
+    }
+
+    if (
+      message.includes('404') ||
+      message.toLowerCase().includes('not found') ||
+      message.toLowerCase().includes('not supported for generatecontent') ||
+      message.toLowerCase().includes('model')
+    ) {
+      throw new ServiceUnavailableException('Configured Gemini model is unavailable');
+    }
+
+    if (
+      message.toLowerCase().includes('api key') ||
+      message.includes('403') ||
+      message.toLowerCase().includes('permission') ||
+      message.toLowerCase().includes('unauthorized')
+    ) {
+      throw new ServiceUnavailableException('Gemini API key is invalid or missing permissions');
+    }
+
+    throw new ServiceUnavailableException('Gemini request failed');
   }
 
   private getErrorMessage(error: unknown) {
