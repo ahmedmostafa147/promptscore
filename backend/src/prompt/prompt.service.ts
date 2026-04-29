@@ -426,7 +426,10 @@ ${optimizedPrompt}
       message.toLowerCase().includes('not supported for generatecontent') ||
       message.toLowerCase().includes('model')
     ) {
-      throw new ServiceUnavailableException('Configured Gemini model is unavailable');
+      if (message.includes('OpenRouter')) {
+        throw new ServiceUnavailableException(`OpenRouter Model Error: ${message}`);
+      }
+      throw new ServiceUnavailableException(`Configured Gemini model is unavailable: ${message}`);
     }
 
     if (
