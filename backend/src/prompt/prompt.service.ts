@@ -62,7 +62,7 @@ const SCORE_KEYS: ScoreKey[] = [
 
 const MODEL_TIMEOUT_MS = 30000;
 const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
-const MAX_RETRIES = 3;
+const MAX_RETRIES = 5;
 const INITIAL_RETRY_DELAY_MS = 5000;
 
 const TYPE_GUIDANCE: Record<PromptType, { analysis: string; rewrite: string; tests: string }> = {
@@ -118,8 +118,10 @@ export class PromptService {
     const analyzerPrompt = this.getAnalyzerPrompt(type, prompt, options);
     const rewriterPrompt = this.getRewriterPrompt(type, prompt, options);
 
-    const analysis1 = await this.scorePrompt(analyzerPrompt);
-    const improved = await this.rewritePrompt(rewriterPrompt);
+    const [analysis1, improved] = await Promise.all([
+      this.scorePrompt(analyzerPrompt),
+      this.rewritePrompt(rewriterPrompt),
+    ]);
 
     const analysis2 = await this.scorePrompt(this.getAnalyzerPrompt(type, improved, options));
     const insights = await this.buildInsightPack(type, prompt, improved, options, analysis1, analysis2).catch(error => {

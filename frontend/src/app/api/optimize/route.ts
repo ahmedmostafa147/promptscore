@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 25000);
+    const timeout = setTimeout(() => controller.abort(), 120000);
 
     const res = await fetch(`${backendUrl}/prompt/optimize`, {
       method: 'POST',
