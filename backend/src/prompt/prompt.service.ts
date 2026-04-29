@@ -5,7 +5,7 @@ import {
   InternalServerErrorException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { GenerativeModel, GoogleGenerativeAI } from '@google/generative-ai';
+import { GeminiKeyPool } from './gemini-key-pool';
 
 type PromptType = 'text' | 'image' | 'video';
 type ScoreKey = 'clarity' | 'specificity' | 'constraints' | 'context' | 'edge_safety' | 'efficiency';
@@ -94,17 +94,15 @@ const TYPE_GUIDANCE: Record<PromptType, { analysis: string; rewrite: string; tes
 
 @Injectable()
 export class PromptService {
-  private readonly model: GenerativeModel;
+  private readonly keyPool: GeminiKeyPool;
 
   constructor() {
-    if (!process.env.GEMINI_API_KEY) {
-      console.warn('⚠️  GEMINI_API_KEY not set');
-    }
-
     const modelName = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
-    this.model = genAI.getGenerativeModel({ model: modelName });
-    console.log(`PromptScore Gemini model: ${modelName}`);
+    this.keyPool = new GeminiKeyPool(modelName);
+
+    if (this.keyPool.size === 0) {
+      console.warn('⚠️  No Gemini API keys configured. Set GEMINI_API_KEYS or GEMINI_API_KEY.');
+    }
   }
 
   async optimize(prompt: string, type: PromptType, rawOptions: PromptOptions = {}) {
@@ -112,8 +110,8 @@ export class PromptService {
       throw new BadRequestException('Prompt too short');
     }
 
-    if (!process.env.GEMINI_API_KEY) {
-      throw new InternalServerErrorException('GEMINI_API_KEY is missing on the backend service');
+    if (this.keyPool.size === 0) {
+      throw new InternalServerErrorException('No Gemini API keys configured');
     }
 
     const options = this.normalizeOptions(rawOptions);
@@ -363,9 +361,15 @@ ${optimizedPrompt}
     let lastError: unknown = null;
 
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+      const entry = this.keyPool.getModel();
+
+      if (!entry) {
+        throw new ServiceUnavailableException('No Gemini API keys configured');
+      }
+
       try {
         const result = await Promise.race([
-          this.model.generateContent(prompt),
+          entry.model.generateContent(prompt),
           new Promise<never>((_, reject) => {
             setTimeout(() => reject(new Error('GEMINI_TIMEOUT')), MODEL_TIMEOUT_MS);
           }),
@@ -376,17 +380,26 @@ ${optimizedPrompt}
         lastError = error;
         const message = this.getErrorMessage(error);
 
-        if (this.isRateLimitError(message) && attempt < MAX_RETRIES - 1) {
+        if (this.isRateLimitError(message)) {
           const retryMatch = message.match(/retry in ([\d.]+)s/i);
-          const serverDelay = retryMatch ? parseFloat(retryMatch[1]) * 1000 : 0;
-          const backoffDelay = INITIAL_RETRY_DELAY_MS * Math.pow(2, attempt);
-          const delay = Math.max(serverDelay, backoffDelay);
+          const cooldownMs = retryMatch ? parseFloat(retryMatch[1]) * 1000 + 2000 : 60000;
+          this.keyPool.markCooldown(entry.keyIndex, cooldownMs);
 
-          console.warn(
-            `[PromptService] Gemini ${operation} rate-limited (attempt ${attempt + 1}/${MAX_RETRIES}). Retrying in ${Math.round(delay / 1000)}s...`,
-          );
-          await this.sleep(delay);
-          continue;
+          if (attempt < MAX_RETRIES - 1 && this.keyPool.availableCount > 0) {
+            console.warn(
+              `[PromptService] Gemini ${operation} rate-limited. Rotating to next key (attempt ${attempt + 1}/${MAX_RETRIES})...`,
+            );
+            continue;
+          }
+
+          if (attempt < MAX_RETRIES - 1) {
+            const backoffDelay = INITIAL_RETRY_DELAY_MS * Math.pow(2, attempt);
+            console.warn(
+              `[PromptService] All keys cooling down. Waiting ${Math.round(backoffDelay / 1000)}s before retry...`,
+            );
+            await this.sleep(backoffDelay);
+            continue;
+          }
         }
 
         break;
