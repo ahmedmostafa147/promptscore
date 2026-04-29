@@ -1,7 +1,10 @@
-import { GoogleGenerativeAI, GenerativeModel } from '@google/generative-ai';
+import { GoogleGenerativeAI } from '@google/generative-ai';
+
+type KeyProvider = 'gemini' | 'openrouter';
 
 interface KeyEntry {
   key: string;
+  provider: KeyProvider;
   cooldownUntil: number;
   totalUsed: number;
   totalErrors: number;
@@ -9,15 +12,24 @@ interface KeyEntry {
 
 const DEFAULT_COOLDOWN_MS = 60_000;
 
+const OPENROUTER_BASE = 'https://openrouter.ai/api/v1/chat/completions';
+
 export class GeminiKeyPool {
   private readonly keys: KeyEntry[] = [];
   private currentIndex = 0;
   private readonly modelName: string;
+  private readonly openRouterModel: string;
 
   constructor(modelName: string) {
     this.modelName = modelName;
+    this.openRouterModel = this.mapToOpenRouterModel(modelName);
     this.loadKeys();
-    console.log(`[KeyPool] Loaded ${this.keys.length} Gemini API key(s) for model: ${modelName}`);
+
+    const geminiCount = this.keys.filter(k => k.provider === 'gemini').length;
+    const orCount = this.keys.filter(k => k.provider === 'openrouter').length;
+    console.log(
+      `[KeyPool] Loaded ${this.keys.length} key(s): ${geminiCount} Gemini + ${orCount} OpenRouter | Model: ${modelName}`,
+    );
   }
 
   get size(): number {
@@ -29,40 +41,27 @@ export class GeminiKeyPool {
     return this.keys.filter(k => k.cooldownUntil <= now).length;
   }
 
-  getModel(): { model: GenerativeModel; keyIndex: number } | null {
-    if (!this.keys.length) return null;
+  private _lastUsedKeyIndex = -1;
 
-    const now = Date.now();
-    const totalKeys = this.keys.length;
+  get lastUsedKeyIndex(): number {
+    return this._lastUsedKeyIndex;
+  }
 
-    for (let attempt = 0; attempt < totalKeys; attempt++) {
-      const index = (this.currentIndex + attempt) % totalKeys;
-      const entry = this.keys[index];
+  async generateContent(prompt: string): Promise<{ text: string; keyIndex: number }> {
+    const entry = this.getNextEntry();
+    if (!entry) throw new Error('NO_KEYS_CONFIGURED');
 
-      if (entry.cooldownUntil > now) continue;
+    const { keyEntry, index } = entry;
+    keyEntry.totalUsed++;
+    this._lastUsedKeyIndex = index;
 
-      this.currentIndex = (index + 1) % totalKeys;
-      entry.totalUsed++;
-
-      const genAI = new GoogleGenerativeAI(entry.key);
-      const model = genAI.getGenerativeModel({ model: this.modelName });
-
-      return { model, keyIndex: index };
+    if (keyEntry.provider === 'openrouter') {
+      const text = await this.callOpenRouter(keyEntry.key, prompt);
+      return { text, keyIndex: index };
     }
 
-    // All keys are in cooldown — find the one that expires soonest
-    const soonest = this.keys.reduce((min, k) =>
-      k.cooldownUntil < min.cooldownUntil ? k : min,
-    );
-    const soonestIndex = this.keys.indexOf(soonest);
-
-    this.currentIndex = (soonestIndex + 1) % totalKeys;
-    soonest.totalUsed++;
-
-    const genAI = new GoogleGenerativeAI(soonest.key);
-    const model = genAI.getGenerativeModel({ model: this.modelName });
-
-    return { model, keyIndex: soonestIndex };
+    const text = await this.callGemini(keyEntry.key, prompt);
+    return { text, keyIndex: index };
   }
 
   markCooldown(keyIndex: number, durationMs?: number): void {
@@ -72,60 +71,122 @@ export class GeminiKeyPool {
     entry.cooldownUntil = Date.now() + (durationMs || DEFAULT_COOLDOWN_MS);
     entry.totalErrors++;
 
-    const remaining = this.availableCount;
     const masked = entry.key.slice(0, 8) + '...' + entry.key.slice(-4);
     console.warn(
-      `[KeyPool] Key #${keyIndex} (${masked}) in cooldown for ${Math.round((durationMs || DEFAULT_COOLDOWN_MS) / 1000)}s. ` +
-      `Available: ${remaining}/${this.keys.length}`,
+      `[KeyPool] Key #${keyIndex} [${entry.provider}] (${masked}) cooldown ${Math.round((durationMs || DEFAULT_COOLDOWN_MS) / 1000)}s. ` +
+        `Available: ${this.availableCount}/${this.keys.length}`,
     );
   }
 
-  getStats(): { total: number; available: number; keys: Array<{ index: number; used: number; errors: number; cooldown: boolean }> } {
+  private getNextEntry(): { keyEntry: KeyEntry; index: number } | null {
+    if (!this.keys.length) return null;
+
     const now = Date.now();
-    return {
-      total: this.keys.length,
-      available: this.availableCount,
-      keys: this.keys.map((k, i) => ({
-        index: i,
-        used: k.totalUsed,
-        errors: k.totalErrors,
-        cooldown: k.cooldownUntil > now,
-      })),
+    const total = this.keys.length;
+
+    // Try to find an available key
+    for (let i = 0; i < total; i++) {
+      const idx = (this.currentIndex + i) % total;
+      const entry = this.keys[idx];
+      if (entry.cooldownUntil <= now) {
+        this.currentIndex = (idx + 1) % total;
+        return { keyEntry: entry, index: idx };
+      }
+    }
+
+    // All in cooldown — use the one expiring soonest
+    let soonestIdx = 0;
+    for (let i = 1; i < total; i++) {
+      if (this.keys[i].cooldownUntil < this.keys[soonestIdx].cooldownUntil) {
+        soonestIdx = i;
+      }
+    }
+
+    this.currentIndex = (soonestIdx + 1) % total;
+    return { keyEntry: this.keys[soonestIdx], index: soonestIdx };
+  }
+
+  private async callGemini(key: string, prompt: string): Promise<string> {
+    const genAI = new GoogleGenerativeAI(key);
+    const model = genAI.getGenerativeModel({ model: this.modelName });
+    const result = await model.generateContent(prompt);
+    return result.response.text();
+  }
+
+  private async callOpenRouter(key: string, prompt: string): Promise<string> {
+    const res = await fetch(OPENROUTER_BASE, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': 'https://promptscore.app',
+        'X-Title': 'PromptScore',
+      },
+      body: JSON.stringify({
+        model: this.openRouterModel,
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.4,
+      }),
+    });
+
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      const status = res.status;
+
+      if (status === 429 || body.toLowerCase().includes('rate limit') || body.toLowerCase().includes('quota')) {
+        throw new Error(`429 Too Many Requests: OpenRouter rate limit exceeded`);
+      }
+
+      throw new Error(`OpenRouter error (${status}): ${body.slice(0, 300)}`);
+    }
+
+    const data = await res.json();
+    const text = data?.choices?.[0]?.message?.content;
+
+    if (!text) {
+      throw new Error('OpenRouter returned empty response');
+    }
+
+    return text;
+  }
+
+  private mapToOpenRouterModel(geminiModel: string): string {
+    const map: Record<string, string> = {
+      'gemini-2.5-flash': 'google/gemini-2.5-flash-preview',
+      'gemini-2.0-flash': 'google/gemini-2.0-flash-001',
+      'gemini-flash-latest': 'google/gemini-2.0-flash-001',
+      'gemini-pro': 'google/gemini-pro',
     };
+
+    return map[geminiModel] || `google/${geminiModel}`;
+  }
+
+  private detectProvider(key: string): KeyProvider {
+    if (key.startsWith('sk-or-')) return 'openrouter';
+    return 'gemini';
   }
 
   private loadKeys(): void {
-    const keysFromEnv = this.loadFromEnvList();
-    const singleKey = this.loadFromSingleEnv();
+    const fromList = (process.env.GEMINI_API_KEYS || '')
+      .split(',')
+      .map(k => k.trim())
+      .filter(Boolean);
 
-    const allKeys = [...keysFromEnv];
+    const single = process.env.GEMINI_API_KEY?.trim() || '';
 
-    if (singleKey && !allKeys.includes(singleKey)) {
-      allKeys.push(singleKey);
-    }
+    const all = [...fromList];
+    if (single && !all.includes(single)) all.push(single);
 
-    const unique = [...new Set(allKeys)].filter(k => k.length > 10);
+    const unique = [...new Set(all)].filter(k => k.length > 10);
 
     for (const key of unique) {
       this.keys.push({
         key,
+        provider: this.detectProvider(key),
         cooldownUntil: 0,
         totalUsed: 0,
         totalErrors: 0,
       });
     }
-  }
-
-  private loadFromEnvList(): string[] {
-    const raw = process.env.GEMINI_API_KEYS || '';
-    return raw
-      .split(',')
-      .map(k => k.trim())
-      .filter(Boolean);
-  }
-
-  private loadFromSingleEnv(): string | null {
-    const key = process.env.GEMINI_API_KEY?.trim();
-    return key || null;
   }
 }

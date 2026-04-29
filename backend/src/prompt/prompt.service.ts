@@ -361,33 +361,32 @@ ${optimizedPrompt}
     let lastError: unknown = null;
 
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
-      const entry = this.keyPool.getModel();
-
-      if (!entry) {
-        throw new ServiceUnavailableException('No Gemini API keys configured');
-      }
-
       try {
         const result = await Promise.race([
-          entry.model.generateContent(prompt),
+          this.keyPool.generateContent(prompt),
           new Promise<never>((_, reject) => {
             setTimeout(() => reject(new Error('GEMINI_TIMEOUT')), MODEL_TIMEOUT_MS);
           }),
         ]);
 
-        return result.response.text();
+        return result.text;
       } catch (error: unknown) {
         lastError = error;
         const message = this.getErrorMessage(error);
 
+        if (message === 'NO_KEYS_CONFIGURED') {
+          throw new ServiceUnavailableException('No API keys configured');
+        }
+
         if (this.isRateLimitError(message)) {
+          const failedKeyIndex = this.keyPool.lastUsedKeyIndex;
           const retryMatch = message.match(/retry in ([\d.]+)s/i);
           const cooldownMs = retryMatch ? parseFloat(retryMatch[1]) * 1000 + 2000 : 60000;
-          this.keyPool.markCooldown(entry.keyIndex, cooldownMs);
+          this.keyPool.markCooldown(failedKeyIndex, cooldownMs);
 
           if (attempt < MAX_RETRIES - 1 && this.keyPool.availableCount > 0) {
             console.warn(
-              `[PromptService] Gemini ${operation} rate-limited. Rotating to next key (attempt ${attempt + 1}/${MAX_RETRIES})...`,
+              `[PromptService] ${operation} rate-limited. Rotating to next key (attempt ${attempt + 1}/${MAX_RETRIES})...`,
             );
             continue;
           }
