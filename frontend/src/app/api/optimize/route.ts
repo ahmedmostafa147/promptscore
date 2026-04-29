@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 
 function getBackendBaseUrl() {
-  return process.env.BACKEND_URL?.trim().replace(/\/+$/, '') || '';
+  return process.env.BACKEND_URL?.trim().replace(/\/+$/, "") || "";
 }
 
 export async function GET() {
@@ -11,7 +11,7 @@ export async function GET() {
     return NextResponse.json(
       {
         ok: false,
-        error: 'BACKEND_URL is not configured',
+        error: "BACKEND_URL is not configured",
       },
       { status: 500 },
     );
@@ -22,8 +22,8 @@ export async function GET() {
     const timeout = setTimeout(() => controller.abort(), 8000);
 
     const res = await fetch(`${backendUrl}/`, {
-      method: 'GET',
-      cache: 'no-store',
+      method: "GET",
+      cache: "no-store",
       signal: controller.signal,
     });
 
@@ -45,12 +45,12 @@ export async function GET() {
       backendResponse: data,
     });
   } catch (err: unknown) {
-    if (err instanceof Error && err.name === 'AbortError') {
+    if (err instanceof Error && err.name === "AbortError") {
       return NextResponse.json(
         {
           ok: false,
           backendUrl,
-          error: 'Backend health check timed out',
+          error: "Backend health check timed out",
         },
         { status: 504 },
       );
@@ -60,7 +60,7 @@ export async function GET() {
       {
         ok: false,
         backendUrl,
-        error: 'Vercel could not reach backend service',
+        error: "Vercel could not reach backend service",
       },
       { status: 502 },
     );
@@ -69,15 +69,19 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
-  const promptType = body.type === 'image' || body.type === 'video' ? body.type : 'text';
+  const promptType =
+    body.type === "image" || body.type === "video" ? body.type : "text";
   const backendUrl = getBackendBaseUrl();
 
   if (!body.prompt || body.prompt.trim().length < 10) {
-    return NextResponse.json({ error: 'Prompt too short' }, { status: 400 });
+    return NextResponse.json({ error: "Prompt too short" }, { status: 400 });
   }
 
   if (!backendUrl) {
-    return NextResponse.json({ error: 'BACKEND_URL is not configured' }, { status: 500 });
+    return NextResponse.json(
+      { error: "BACKEND_URL is not configured" },
+      { status: 500 },
+    );
   }
 
   try {
@@ -85,8 +89,8 @@ export async function POST(req: NextRequest) {
     const timeout = setTimeout(() => controller.abort(), 120000);
 
     const res = await fetch(`${backendUrl}/prompt/optimize`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         prompt: body.prompt,
         type: promptType,
@@ -100,7 +104,7 @@ export async function POST(req: NextRequest) {
         language: body.language,
         focusAreas: body.focusAreas,
       }),
-      cache: 'no-store',
+      cache: "no-store",
       signal: controller.signal,
     });
 
@@ -117,21 +121,33 @@ export async function POST(req: NextRequest) {
 
     if (!res.ok) {
       return NextResponse.json(
-        { error: data?.message || data?.error || `Backend error (${res.status})` },
+        {
+          error:
+            data?.message || data?.error || `Backend error (${res.status})`,
+        },
         { status: res.status },
       );
     }
 
     if (!data) {
-      return NextResponse.json({ error: 'Backend returned an invalid response' }, { status: 502 });
+      return NextResponse.json(
+        { error: "Backend returned an invalid response" },
+        { status: 502 },
+      );
     }
 
     return NextResponse.json(data);
   } catch (err: unknown) {
-    if (err instanceof Error && err.name === 'AbortError') {
-      return NextResponse.json({ error: 'Backend request timed out' }, { status: 504 });
+    if (err instanceof Error && err.name === "AbortError") {
+      return NextResponse.json(
+        { error: "Backend request timed out" },
+        { status: 504 },
+      );
     }
 
-    return NextResponse.json({ error: 'Could not reach backend service' }, { status: 502 });
+    return NextResponse.json(
+      { error: "Could not reach backend service" },
+      { status: 502 },
+    );
   }
 }
