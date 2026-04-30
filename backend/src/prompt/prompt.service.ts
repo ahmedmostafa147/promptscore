@@ -67,7 +67,7 @@ const SCORE_KEYS: ScoreKey[] = [
 ];
 
 const MODEL_TIMEOUT_MS = 30000;
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.1-flash";
 const MAX_RETRIES = 5;
 const INITIAL_RETRY_DELAY_MS = 5000;
 
