@@ -66,9 +66,9 @@ const SCORE_KEYS: ScoreKey[] = [
   "efficiency",
 ];
 
-const MAX_RETRIES = 2;
+const MAX_RETRIES = 5;
 const INITIAL_RETRY_DELAY_MS = 2000;
-const OPENROUTER_TIMEOUT_MS = 25000; // 25s limit to prevent proxy timeouts
+const OPENROUTER_TIMEOUT_MS = 1200000; // Increased to 120s for massive reasoning models like Nemotron 120B
 
 const TYPE_GUIDANCE: Record<
   PromptType,

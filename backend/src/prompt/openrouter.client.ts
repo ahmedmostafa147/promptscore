@@ -6,8 +6,8 @@ export class OpenRouterClient {
 
   // High-performance free models for fallback routing
   private readonly models = [
-    "nvidia/nemotron-3-super-120b-a12b:free",
     "google/gemma-4-31b-it:free",
+    "nvidia/nemotron-3-super-120b-a12b:free",
     "minimax/minimax-m2.5:free",
   ];
 
@@ -65,9 +65,11 @@ export class OpenRouterClient {
       }
 
       const data = await response.json();
-      
+
       if (data?.error) {
-        throw new Error(data.error.message || `OpenRouter error: ${data.error.code}`);
+        throw new Error(
+          data.error.message || `OpenRouter error: ${data.error.code}`,
+        );
       }
 
       const content = data?.choices?.[0]?.message?.content;
