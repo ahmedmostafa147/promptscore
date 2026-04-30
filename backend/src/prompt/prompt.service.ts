@@ -5,7 +5,7 @@ import {
   InternalServerErrorException,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { GeminiKeyPool } from "./gemini-key-pool";
+import { OpenRouterClient } from "./openrouter.client";
 
 type PromptType = "text" | "image" | "video";
 type ScoreKey =
@@ -66,10 +66,9 @@ const SCORE_KEYS: ScoreKey[] = [
   "efficiency",
 ];
 
-const MODEL_TIMEOUT_MS = 30000;
-const DEFAULT_GEMINI_MODEL = "gemini-2.0-flash";
-const MAX_RETRIES = 5;
-const INITIAL_RETRY_DELAY_MS = 5000;
+const MAX_RETRIES = 2;
+const INITIAL_RETRY_DELAY_MS = 2000;
+const OPENROUTER_TIMEOUT_MS = 25000; // 25s limit to prevent proxy timeouts
 
 const TYPE_GUIDANCE: Record<
   PromptType,
@@ -103,17 +102,10 @@ const TYPE_GUIDANCE: Record<
 
 @Injectable()
 export class PromptService {
-  private readonly keyPool: GeminiKeyPool;
+  private readonly openRouter: OpenRouterClient;
 
   constructor() {
-    const modelName = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
-    this.keyPool = new GeminiKeyPool(modelName);
-
-    if (this.keyPool.size === 0) {
-      console.warn(
-        "⚠️  No Gemini API keys configured. Set GEMINI_API_KEYS or GEMINI_API_KEY.",
-      );
-    }
+    this.openRouter = new OpenRouterClient();
   }
 
   async optimize(
@@ -125,8 +117,8 @@ export class PromptService {
       throw new BadRequestException("Prompt too short");
     }
 
-    if (this.keyPool.size === 0) {
-      throw new InternalServerErrorException("No Gemini API keys configured");
+    if (!process.env.OPENROUTER_API_KEY && !process.env.GEMINI_API_KEY) {
+      throw new InternalServerErrorException("No LLM API keys configured");
     }
 
     const options = this.normalizeOptions(rawOptions);
@@ -387,12 +379,8 @@ ${optimizedPrompt}
     const msgLower = message.toLowerCase();
     return (
       msgLower.includes("429") ||
-      msgLower.includes("503") ||
-      msgLower.includes("resource has been exhausted") ||
-      msgLower.includes("quota") ||
       msgLower.includes("rate limit") ||
-      msgLower.includes("high demand") ||
-      msgLower.includes("service unavailable")
+      msgLower.includes("too many requests")
     );
   }
 
@@ -408,48 +396,49 @@ ${optimizedPrompt}
 
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       try {
-        const result = await Promise.race([
-          this.keyPool.generateContent(prompt),
-          new Promise<never>((_, reject) => {
-            setTimeout(
-              () => reject(new Error("GEMINI_TIMEOUT")),
-              MODEL_TIMEOUT_MS,
-            );
-          }),
-        ]);
-
-        return result.text;
+        const text = await this.openRouter.generateContent(prompt, OPENROUTER_TIMEOUT_MS);
+        return text;
       } catch (error: unknown) {
         lastError = error;
         const message = this.getErrorMessage(error);
 
-        if (message === "NO_KEYS_CONFIGURED") {
+        if (message === "OPENROUTER_MISSING_KEY") {
           throw new ServiceUnavailableException("No API keys configured");
         }
 
+        if (message === "OPENROUTER_TIMEOUT") {
+          console.warn(`[PromptService] ${operation} timeout (attempt ${attempt + 1}/${MAX_RETRIES}).`);
+          if (attempt < MAX_RETRIES - 1) continue;
+          throw new GatewayTimeoutException("OpenRouter request timed out");
+        }
+
         if (this.isRateLimitError(message)) {
-          const failedKeyIndex = this.keyPool.lastUsedKeyIndex;
-          const retryMatch = message.match(/retry in ([\d.]+)s/i);
-          const cooldownMs = retryMatch
-            ? parseFloat(retryMatch[1]) * 1000 + 2000
-            : 60000;
-          this.keyPool.markCooldown(failedKeyIndex, cooldownMs);
-
-          if (attempt < MAX_RETRIES - 1 && this.keyPool.availableCount > 0) {
-            console.warn(
-              `[PromptService] ${operation} rate-limited. Rotating to next key (attempt ${attempt + 1}/${MAX_RETRIES})...`,
-            );
-            continue;
-          }
-
           if (attempt < MAX_RETRIES - 1) {
             const backoffDelay = INITIAL_RETRY_DELAY_MS * Math.pow(2, attempt);
             console.warn(
-              `[PromptService] All keys cooling down. Waiting ${Math.round(backoffDelay / 1000)}s before retry...`,
+              `[PromptService] Rate limited on ${operation}. Waiting ${Math.round(backoffDelay / 1000)}s before retry...`,
             );
             await this.sleep(backoffDelay);
             continue;
           }
+          throw new ServiceUnavailableException(
+            "OpenRouter quota temporarily exceeded. Please wait a moment and try again.",
+          );
+        }
+
+        // If it's a structural OpenRouter error (e.g. 400, 401, 403), do not retry
+        if (message.includes("401") || message.includes("403")) {
+          throw new ServiceUnavailableException("OpenRouter API key is invalid or unauthorized");
+        }
+        
+        if (message.includes("400")) {
+          throw new BadRequestException(`OpenRouter Bad Request: ${message}`);
+        }
+
+        // For other random network errors, we might want to retry
+        if (attempt < MAX_RETRIES - 1) {
+            await this.sleep(INITIAL_RETRY_DELAY_MS);
+            continue;
         }
 
         break;
@@ -458,51 +447,14 @@ ${optimizedPrompt}
 
     const message = this.getErrorMessage(lastError);
     console.error(
-      `[PromptService] Gemini ${operation} failed after ${MAX_RETRIES} attempts: ${message}`,
+      `[PromptService] OpenRouter ${operation} failed after ${MAX_RETRIES} attempts: ${message}`,
     );
 
-    if (message === "GEMINI_TIMEOUT") {
-      throw new GatewayTimeoutException("Gemini request timed out");
-    }
-
-    if (this.isRateLimitError(message)) {
-      throw new ServiceUnavailableException(
-        "Gemini quota temporarily exceeded. Please wait a moment and try again.",
-      );
-    }
-
-    if (
-      message.includes("404") ||
-      message.toLowerCase().includes("not found") ||
-      message.toLowerCase().includes("not supported for generatecontent") ||
-      message.toLowerCase().includes("model")
-    ) {
-      if (message.includes("OpenRouter")) {
-        throw new ServiceUnavailableException(
-          `OpenRouter Model Error: ${message}`,
-        );
-      }
-      throw new ServiceUnavailableException(
-        `Configured Gemini model is unavailable: ${message}`,
-      );
-    }
-
-    if (
-      message.toLowerCase().includes("api key") ||
-      message.includes("403") ||
-      message.toLowerCase().includes("permission") ||
-      message.toLowerCase().includes("unauthorized")
-    ) {
-      throw new ServiceUnavailableException(
-        "Gemini API key is invalid or missing permissions",
-      );
-    }
-
-    throw new ServiceUnavailableException("Gemini request failed");
+    throw new ServiceUnavailableException(`OpenRouter request failed: ${message}`);
   }
 
   private getErrorMessage(error: unknown) {
-    return error instanceof Error ? error.message : "Unknown Gemini error";
+    return error instanceof Error ? error.message : "Unknown OpenRouter error";
   }
 
   private parseJsonObject(text: string): unknown {
