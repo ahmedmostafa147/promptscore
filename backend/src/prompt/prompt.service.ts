@@ -384,11 +384,15 @@ ${optimizedPrompt}
   }
 
   private isRateLimitError(message: string): boolean {
+    const msgLower = message.toLowerCase();
     return (
-      message.includes("429") ||
-      message.toLowerCase().includes("resource has been exhausted") ||
-      message.toLowerCase().includes("quota") ||
-      message.toLowerCase().includes("rate limit")
+      msgLower.includes("429") ||
+      msgLower.includes("503") ||
+      msgLower.includes("resource has been exhausted") ||
+      msgLower.includes("quota") ||
+      msgLower.includes("rate limit") ||
+      msgLower.includes("high demand") ||
+      msgLower.includes("service unavailable")
     );
   }
 
