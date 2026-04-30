@@ -123,7 +123,18 @@ export class GeminiKeyPool {
         'X-Title': 'PromptScore',
       },
       body: JSON.stringify({
-        model: this.openRouterModel,
+        models: [
+          this.openRouterModel,
+          'qwen/qwen3-coder:free',
+          'nvidia/nemotron-3-super:free',
+          'openai/gpt-oss-120b:free',
+          'google/gemma-4-31b-it:free',
+          'google/gemma-4-26b-a4b-it:free',
+          'minimax/minimax-m2.5:free',
+          'z-ai/glm-4.5-air:free',
+          'meta-llama/llama-3.3-70b-instruct:free'
+        ],
+        route: 'fallback',
         messages: [{ role: 'user', content: prompt }],
         temperature: 0.4,
       }),
