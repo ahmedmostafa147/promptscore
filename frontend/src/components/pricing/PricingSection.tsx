@@ -1,41 +1,44 @@
+import { useTranslations } from 'next-intl';
 import styles from './PricingSection.module.css';
 
 export default function PricingSection() {
+  const t = useTranslations('Pricing');
+
   return (
     <section id="pricing" className={styles.section}>
-      <span className={styles.eyebrow}>Pricing</span>
-      <h2 className={styles.heading}>Start free. Scale when ready.</h2>
-      <p className={styles.subtitle}>Full optimizer access during beta. Team features coming soon.</p>
+      <span className={styles.eyebrow}>{t('eyebrow')}</span>
+      <h2 className={styles.heading}>{t('heading')}</h2>
+      <p className={styles.subtitle}>{t('subtitle')}</p>
 
       <div className={styles.grid}>
         <article className={`${styles.card} ${styles.cardFeatured}`}>
           <div>
-            <span className={styles.tier}>Free Beta</span>
-            <strong className={styles.price}>$0</strong>
-            <span className={styles.note}>Available now</span>
+            <span className={styles.tier}>{t('freeTier')}</span>
+            <strong className={styles.price}>{t('freePrice')}</strong>
+            <span className={styles.note}>{t('freeNote')}</span>
           </div>
           <div className={styles.points}>
-            <div className={styles.point}>Prompt optimizer for text, image, and video</div>
-            <div className={styles.point}>Advanced strategy controls</div>
-            <div className={styles.point}>Blueprint, recommendations, and test cases</div>
-            <div className={styles.point}>Local recent-run history and report export</div>
+            <div className={styles.point}>{t('free1')}</div>
+            <div className={styles.point}>{t('free2')}</div>
+            <div className={styles.point}>{t('free3')}</div>
+            <div className={styles.point}>{t('free4')}</div>
           </div>
-          <a href="#tool" className={styles.btnPrimary}>Start scoring prompts</a>
+          <a href="#tool" className={styles.btnPrimary}>{t('freeCta')}</a>
         </article>
 
         <article className={styles.card}>
           <div>
-            <span className={styles.tier}>Pro & Team</span>
-            <strong className={styles.price}>Soon</strong>
-            <span className={styles.note}>Planned next</span>
+            <span className={styles.tier}>{t('proTier')}</span>
+            <strong className={styles.price}>{t('proPrice')}</strong>
+            <span className={styles.note}>{t('proNote')}</span>
           </div>
           <div className={styles.points}>
-            <div className={styles.point}>Saved prompt libraries across devices</div>
-            <div className={styles.point}>Project-level scoring rubrics</div>
-            <div className={styles.point}>Review flows, versioning, and collaboration</div>
-            <div className={styles.point}>Analytics, governance, and shared reports</div>
+            <div className={styles.point}>{t('pro1')}</div>
+            <div className={styles.point}>{t('pro2')}</div>
+            <div className={styles.point}>{t('pro3')}</div>
+            <div className={styles.point}>{t('pro4')}</div>
           </div>
-          <a href="#tool" className={styles.btnGhost}>Join the waitlist</a>
+          <a href="#tool" className={styles.btnGhost}>{t('proCta')}</a>
         </article>
       </div>
     </section>

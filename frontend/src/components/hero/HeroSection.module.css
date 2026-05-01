@@ -14,9 +14,9 @@
   width: fit-content;
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(124, 106, 247, 0.22);
-  background: rgba(124, 106, 247, 0.1);
-  color: #cbc1ff;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-text);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   font-size: 10px;
@@ -32,7 +32,7 @@
 }
 
 .subtitle {
-  color: #b8bad2;
+  color: var(--text-secondary);
   line-height: 1.8;
   font-size: 15px;
   max-width: 56ch;
@@ -69,18 +69,18 @@
 
 .btnPrimary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 24px rgba(124, 106, 247, 0.3);
+  box-shadow: 0 6px 24px var(--accent-border-strong);
 }
 
 .btnGhost {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-subtle);
   color: var(--text);
   cursor: pointer;
 }
 
 .btnGhost:hover {
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: var(--glass-hover-border);
 }
 
 .trustBadges {
@@ -103,7 +103,7 @@
 }
 
 .dot {
-  color: rgba(124, 106, 247, 0.6);
+  color: var(--accent-border-strong);
 }
 
 @media (max-width: 640px) {

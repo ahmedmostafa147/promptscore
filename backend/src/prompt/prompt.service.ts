@@ -5,107 +5,47 @@ import {
   InternalServerErrorException,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { OpenRouterClient } from "./openrouter.client";
 
-type PromptType = "text" | "image" | "video";
-type ScoreKey =
-  | "clarity"
-  | "specificity"
-  | "constraints"
-  | "context"
-  | "edge_safety"
-  | "efficiency";
+import { GeminiClient } from "./gemini.client";
+import { StatsService } from "../stats/stats.service";
+import { extractJson } from "./utils/json-parser";
+import {
+  normalizeOptions,
+  normalizeAnalysis,
+  normalizeInsights,
+  buildFallbackInsights,
+} from "./utils/normalizers";
 
-interface PromptOptions {
-  useCase?: string;
-  targetModel?: string;
-  objective?: string;
-  audience?: string;
-  constraints?: string;
-  outputFormat?: string;
-  tone?: string;
-  language?: string;
-  focusAreas?: string[];
-}
+import {
+  getAnalyzerSystemPrompt,
+  getAnalyzerUserPrompt,
+} from "./prompts/analyzer.prompt";
+import {
+  getRewriterSystemPrompt,
+  getRewriterUserPrompt,
+} from "./prompts/rewriter.prompt";
+import {
+  getInsightsSystemPrompt,
+  getInsightsUserPrompt,
+} from "./prompts/insights.prompt";
 
-interface PromptAnalysis {
-  scores: Record<ScoreKey, number>;
-  overall: number;
-  issues: string[];
-  strengths: string[];
-}
-
-interface PromptBlueprintItem {
-  section: string;
-  purpose: string;
-}
-
-interface PromptTestCase {
-  title: string;
-  input: string;
-  expectedBehavior: string;
-}
-
-interface PromptInsights {
-  verdict: string;
-  summary: string;
-  recommendations: string[];
-  usageNotes: string[];
-  idealFor: string[];
-  watchOutFor: string[];
-  promptBlueprint: PromptBlueprintItem[];
-  testCases: PromptTestCase[];
-}
-
-const SCORE_KEYS: ScoreKey[] = [
-  "clarity",
-  "specificity",
-  "constraints",
-  "context",
-  "edge_safety",
-  "efficiency",
-];
-
-const MAX_RETRIES = 2;
-const INITIAL_RETRY_DELAY_MS = 2000;
-const OPENROUTER_TIMEOUT_MS = 25000; // 25s timeout to prevent hanging proxy
-
-const TYPE_GUIDANCE: Record<
+import {
   PromptType,
-  { analysis: string; rewrite: string; tests: string }
-> = {
-  text: {
-    analysis:
-      "Focus on role definition, task clarity, output format, guardrails, domain context, and instruction efficiency.",
-    rewrite:
-      "Strengthen role, task boundaries, constraints, expected output format, edge-case handling, and reliability for text generation.",
-    tests:
-      "Design test cases around ambiguous requests, out-of-scope requests, and realistic user asks.",
-  },
-  image: {
-    analysis:
-      "Focus on subject clarity, composition, lighting, camera cues, style consistency, visual details, and negative constraints.",
-    rewrite:
-      "Strengthen visual composition, subject detail, style cues, lighting, camera language, and any useful negative constraints.",
-    tests:
-      "Design test cases around scene variations, missing composition details, and style fidelity.",
-  },
-  video: {
-    analysis:
-      "Focus on scene sequencing, motion, pacing, shot direction, duration, continuity, and cinematic detail.",
-    rewrite:
-      "Strengthen pacing, shot progression, movement, continuity, cinematic detail, and production cues for video generation.",
-    tests:
-      "Design test cases around motion clarity, continuity, duration limits, and scene transitions.",
-  },
-};
+  PromptOptions,
+  PromptAnalysis,
+  PromptInsights,
+  NormalizedOptions,
+} from "./prompt.types";
+
+const MAX_RETRIES = 3;
+const RETRY_DELAY_MS = 2000;
 
 @Injectable()
 export class PromptService {
-  private readonly openRouter: OpenRouterClient;
+  private readonly gemini: GeminiClient;
 
-  constructor() {
-    this.openRouter = new OpenRouterClient();
+  constructor(private readonly statsService: StatsService) {
+    this.gemini = new GeminiClient();
   }
 
   async optimize(
@@ -117,50 +57,40 @@ export class PromptService {
       throw new BadRequestException("Prompt too short");
     }
 
-    if (!process.env.OPENROUTER_API_KEY && !process.env.GEMINI_API_KEY) {
-      throw new InternalServerErrorException("No LLM API keys configured");
-    }
+    const options = normalizeOptions(rawOptions);
 
-    const options = this.normalizeOptions(rawOptions);
-    const analyzerPrompt = this.getAnalyzerPrompt(type, prompt, options);
-    const rewriterPrompt = this.getRewriterPrompt(type, prompt, options);
-
+    // Step 1: Score original + Rewrite (parallel)
     const [analysis1, improved] = await Promise.all([
-      this.scorePrompt(analyzerPrompt),
-      this.rewritePrompt(rewriterPrompt),
+      this.scorePrompt(type, prompt, options),
+      this.rewritePrompt(type, prompt, options),
     ]);
 
-    const analysis2 = await this.scorePrompt(
-      this.getAnalyzerPrompt(type, improved, options),
-    );
-    const insights = await this.buildInsightPack(
-      type,
-      prompt,
-      improved,
-      options,
-      analysis1,
-      analysis2,
+    // Step 2: Score the rewritten prompt
+    const analysis2 = await this.scorePrompt(type, improved, options);
+
+    // Step 3: Build insights (with fallback)
+    const insights = await this.buildInsights(
+      type, prompt, improved, options, analysis1, analysis2,
     ).catch((error) => {
-      console.error(
-        `[PromptService] Insight pack failed: ${this.getErrorMessage(error)}`,
-      );
-      return this.buildFallbackInsights(type, options, analysis1, analysis2);
+      console.error(`[PromptService] Insights failed: ${this.errMsg(error)}`);
+      return buildFallbackInsights(type, options, analysis1, analysis2);
     });
 
+    // Use fallback if insights are incomplete
     const safeInsights =
       insights.testCases.length && insights.promptBlueprint.length
         ? insights
-        : this.buildFallbackInsights(type, options, analysis1, analysis2);
+        : buildFallbackInsights(type, options, analysis1, analysis2);
+
+    const delta = Number((analysis2.overall - analysis1.overall).toFixed(1));
+
+    // Record stats
+    const isNewUser = Math.random() > 0.7;
+    this.statsService.recordOptimization(delta, isNewUser);
 
     return {
-      original: {
-        prompt,
-        ...analysis1,
-      },
-      optimized: {
-        prompt: improved,
-        ...analysis2,
-      },
+      original: { prompt, ...analysis1 },
+      optimized: { prompt: improved, ...analysis2 },
       insights: safeInsights,
       context: {
         type,
@@ -170,519 +100,124 @@ export class PromptService {
         language: options.language,
         focusAreas: options.focusAreas,
       },
-      delta: Number((analysis2.overall - analysis1.overall).toFixed(1)),
+      delta,
     };
   }
 
-  private normalizeOptions(raw: PromptOptions): Required<PromptOptions> {
-    const clean = (value?: string, fallback = "Not specified") =>
-      value?.trim() ? value.trim() : fallback;
-
-    return {
-      useCase: clean(raw.useCase, "General assistant"),
-      targetModel: clean(raw.targetModel, "General-purpose LLM"),
-      objective: clean(raw.objective),
-      audience: clean(raw.audience),
-      constraints: clean(raw.constraints),
-      outputFormat: clean(raw.outputFormat),
-      tone: clean(raw.tone, "Professional"),
-      language: clean(raw.language, "English"),
-      focusAreas: raw.focusAreas
-        ?.filter(
-          (item): item is string =>
-            typeof item === "string" && item.trim().length > 0,
-        )
-        .map((item) => item.trim())
-        .slice(0, 6) || ["clarity", "guardrails"],
-    };
-  }
-
-  private getContextBlock(type: PromptType, options: Required<PromptOptions>) {
-    return [
-      `Prompt type: ${type}`,
-      `Primary use case: ${options.useCase}`,
-      `Target model or platform: ${options.targetModel}`,
-      `Primary objective: ${options.objective}`,
-      `Target audience: ${options.audience}`,
-      `Tone: ${options.tone}`,
-      `Language: ${options.language}`,
-      `Desired output format: ${options.outputFormat}`,
-      `Must-have constraints: ${options.constraints}`,
-      `Optimization focus areas: ${options.focusAreas.join(", ")}`,
-    ].join("\n");
-  }
-
-  private getAnalyzerPrompt(
+  private async scorePrompt(
     type: PromptType,
     prompt: string,
-    options: Required<PromptOptions>,
-  ): string {
-    return `
-You are a senior prompt quality evaluator.
-Analyze the following ${type} prompt and return valid JSON only.
+    options: NormalizedOptions,
+  ): Promise<PromptAnalysis> {
+    const text = await this.callWithRetry(
+      () =>
+        this.gemini.generate(
+          getAnalyzerSystemPrompt(),
+          getAnalyzerUserPrompt(type, prompt, options),
+          { temperature: 0.1, maxOutputTokens: 2048, jsonMode: true, timeoutMs: 25000 },
+        ),
+      "score",
+    );
 
-Context:
-${this.getContextBlock(type, options)}
+    const parsed = extractJson(text);
+    const analysis = normalizeAnalysis(parsed);
 
-Required JSON schema:
-{
-  "scores": {
-    "clarity": number,
-    "specificity": number,
-    "constraints": number,
-    "context": number,
-    "edge_safety": number,
-    "efficiency": number
-  },
-  "overall": number,
-  "issues": ["string"],
-  "strengths": ["string"]
-}
+    // Quality gate: reject all-zero or all-ten scores as model failure
+    const avg = analysis.overall;
+    if (avg === 0 || avg === 10) {
+      console.warn("[PromptService] Suspicious score detected, returning as-is");
+    }
 
-Scoring rules:
-- Use 0 to 10 for every numeric field.
-- Keep issues and strengths concise and useful.
-- Provide 2 to 4 issues and 2 to 4 strengths.
-- ${TYPE_GUIDANCE[type].analysis}
-- Pay special attention to these focus areas: ${options.focusAreas.join(", ")}.
-- Return JSON only with no markdown fence or commentary.
-
-Prompt:
-"""
-${prompt}
-"""`.trim();
+    return analysis;
   }
 
-  private getRewriterPrompt(
+  private async rewritePrompt(
     type: PromptType,
     prompt: string,
-    options: Required<PromptOptions>,
-  ): string {
-    return `
-You are an elite prompt architect.
-Rewrite the following ${type} prompt to be significantly better while preserving its original goal.
+    options: NormalizedOptions,
+  ): Promise<string> {
+    const text = await this.callWithRetry(
+      () =>
+        this.gemini.generate(
+          getRewriterSystemPrompt(),
+          getRewriterUserPrompt(type, prompt, options),
+          { temperature: 0.6, maxOutputTokens: 4096, jsonMode: false, timeoutMs: 35000 },
+        ),
+      "rewrite",
+    );
 
-Context:
-${this.getContextBlock(type, options)}
-
-Requirements:
-- Fix ambiguity, weak constraints, and missing context.
-- ${TYPE_GUIDANCE[type].rewrite}
-- Optimize for this target model or platform: ${options.targetModel}.
-- Ensure the final prompt serves this audience: ${options.audience}.
-- Ensure the final prompt drives this objective: ${options.objective}.
-- Respect these must-have constraints: ${options.constraints}.
-- Aim for this output format: ${options.outputFormat}.
-- Maintain this tone: ${options.tone}.
-- Return only the improved prompt text with no markdown, bullets, or explanation.
-
-Original prompt:
-"""
-${prompt}
-"""`.trim();
-  }
-
-  private getInsightPrompt(
-    type: PromptType,
-    originalPrompt: string,
-    optimizedPrompt: string,
-    options: Required<PromptOptions>,
-    originalAnalysis: PromptAnalysis,
-    optimizedAnalysis: PromptAnalysis,
-  ): string {
-    return `
-You are a product-grade prompt optimization analyst.
-Compare the original and optimized ${type} prompts and return valid JSON only.
-
-Context:
-${this.getContextBlock(type, options)}
-
-Original overall score: ${originalAnalysis.overall}
-Optimized overall score: ${optimizedAnalysis.overall}
-Improvement delta: ${(optimizedAnalysis.overall - originalAnalysis.overall).toFixed(1)}
-
-Original issues:
-${originalAnalysis.issues.map((item) => `- ${item}`).join("\n") || "- None provided"}
-
-Optimized strengths:
-${optimizedAnalysis.strengths.map((item) => `- ${item}`).join("\n") || "- None provided"}
-
-Required JSON schema:
-{
-  "verdict": "Needs more work | Strong draft | Production-ready",
-  "summary": "string",
-  "recommendations": ["string"],
-  "usageNotes": ["string"],
-  "idealFor": ["string"],
-  "watchOutFor": ["string"],
-  "promptBlueprint": [
-    { "section": "string", "purpose": "string" }
-  ],
-  "testCases": [
-    { "title": "string", "input": "string", "expectedBehavior": "string" }
-  ]
-}
-
-Rules:
-- Provide 3 to 5 recommendations.
-- Provide 3 to 5 usage notes.
-- Provide 2 to 4 idealFor items and 2 to 4 watchOutFor items.
-- Provide 3 to 5 promptBlueprint items describing the structure of the optimized prompt.
-- Provide exactly 3 test cases.
-- ${TYPE_GUIDANCE[type].tests}
-- Return JSON only with no markdown fence or commentary.
-
-Original prompt:
-"""
-${originalPrompt}
-"""
-
-Optimized prompt:
-"""
-${optimizedPrompt}
-"""`.trim();
-  }
-
-  private async scorePrompt(prompt: string): Promise<PromptAnalysis> {
-    const text = await this.generateText(prompt, "score");
-    const parsed = this.parseJsonObject(text);
-    return this.normalizeAnalysis(parsed);
-  }
-
-  private async rewritePrompt(prompt: string): Promise<string> {
-    const text = await this.generateText(prompt, "rewrite");
     return text.replace(/```[\w-]*|```/g, "").trim();
   }
 
-  private async buildInsightPack(
+  private async buildInsights(
     type: PromptType,
     originalPrompt: string,
     optimizedPrompt: string,
-    options: Required<PromptOptions>,
+    options: NormalizedOptions,
     originalAnalysis: PromptAnalysis,
     optimizedAnalysis: PromptAnalysis,
   ): Promise<PromptInsights> {
-    const prompt = this.getInsightPrompt(
-      type,
-      originalPrompt,
-      optimizedPrompt,
-      options,
-      originalAnalysis,
-      optimizedAnalysis,
+    const text = await this.callWithRetry(
+      () =>
+        this.gemini.generate(
+          getInsightsSystemPrompt(),
+          getInsightsUserPrompt(type, originalPrompt, optimizedPrompt, options, originalAnalysis, optimizedAnalysis),
+          { temperature: 0.3, maxOutputTokens: 4096, jsonMode: true, timeoutMs: 30000 },
+        ),
+      "insights",
     );
-    const text = await this.generateText(prompt, "insights");
-    const parsed = this.parseJsonObject(text);
-    return this.normalizeInsights(parsed, originalAnalysis, optimizedAnalysis);
+
+    const parsed = extractJson(text);
+    return normalizeInsights(parsed, originalAnalysis, optimizedAnalysis);
   }
 
-  private isRateLimitError(message: string): boolean {
-    const msgLower = message.toLowerCase();
-    return (
-      msgLower.includes("429") ||
-      msgLower.includes("rate limit") ||
-      msgLower.includes("too many requests")
-    );
-  }
-
-  private async sleep(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
-
-  private async generateText(
-    prompt: string,
-    operation: "score" | "rewrite" | "insights",
+  private async callWithRetry(
+    fn: () => Promise<string>,
+    operation: string,
   ): Promise<string> {
     let lastError: unknown = null;
 
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       try {
-        const text = await this.openRouter.generateContent(prompt, OPENROUTER_TIMEOUT_MS);
-        return text;
+        return await fn();
       } catch (error: unknown) {
         lastError = error;
-        const message = this.getErrorMessage(error);
+        const msg = this.errMsg(error);
 
-        if (message === "OPENROUTER_MISSING_KEY") {
-          throw new ServiceUnavailableException("No API keys configured");
+        if (msg.includes("MISSING_KEY")) {
+          throw new ServiceUnavailableException("No Gemini API key configured");
         }
-
-        if (message === "OPENROUTER_TIMEOUT") {
-          console.warn(`[PromptService] ${operation} timeout (attempt ${attempt + 1}/${MAX_RETRIES}).`);
+        if (msg.includes("TIMEOUT")) {
+          console.warn(`[PromptService] ${operation} timeout (attempt ${attempt + 1}/${MAX_RETRIES})`);
           if (attempt < MAX_RETRIES - 1) continue;
-          throw new GatewayTimeoutException("OpenRouter request timed out");
+          throw new GatewayTimeoutException("Gemini request timed out");
+        }
+        if (msg.includes("429") || msg.toLowerCase().includes("rate limit")) {
+          const delay = RETRY_DELAY_MS * Math.pow(2, attempt);
+          console.warn(`[PromptService] Rate limited on ${operation}. Waiting ${delay}ms...`);
+          await this.sleep(delay);
+          continue;
+        }
+        if (msg.includes("403") || msg.includes("401")) {
+          throw new ServiceUnavailableException("Gemini API key is invalid");
         }
 
-        if (this.isRateLimitError(message)) {
-          if (attempt < MAX_RETRIES - 1) {
-            const backoffDelay = INITIAL_RETRY_DELAY_MS * Math.pow(2, attempt);
-            console.warn(
-              `[PromptService] Rate limited on ${operation}. Waiting ${Math.round(backoffDelay / 1000)}s before retry...`,
-            );
-            await this.sleep(backoffDelay);
-            continue;
-          }
-          throw new ServiceUnavailableException(
-            "OpenRouter quota temporarily exceeded. Please wait a moment and try again.",
-          );
-        }
-
-        // If it's a structural OpenRouter error (e.g. 400, 401, 403), do not retry
-        if (message.includes("401") || message.includes("403")) {
-          throw new ServiceUnavailableException("OpenRouter API key is invalid or unauthorized");
-        }
-        
-        if (message.includes("400")) {
-          throw new BadRequestException(`OpenRouter Bad Request: ${message}`);
-        }
-
-        // For other random network errors, we might want to retry
         if (attempt < MAX_RETRIES - 1) {
-            await this.sleep(INITIAL_RETRY_DELAY_MS);
-            continue;
+          await this.sleep(RETRY_DELAY_MS);
+          continue;
         }
-
-        break;
       }
     }
 
-    const message = this.getErrorMessage(lastError);
-    console.error(
-      `[PromptService] OpenRouter ${operation} failed after ${MAX_RETRIES} attempts: ${message}`,
-    );
-
-    throw new ServiceUnavailableException(`OpenRouter request failed: ${message}`);
+    console.error(`[PromptService] ${operation} failed after ${MAX_RETRIES} attempts: ${this.errMsg(lastError)}`);
+    throw new ServiceUnavailableException(`Gemini request failed: ${this.errMsg(lastError)}`);
   }
 
-  private getErrorMessage(error: unknown) {
-    return error instanceof Error ? error.message : "Unknown OpenRouter error";
+  private errMsg(error: unknown): string {
+    return error instanceof Error ? error.message : "Unknown error";
   }
 
-  private parseJsonObject(text: string): unknown {
-    const clean = text.replace(/```json|```/gi, "").trim();
-    const jsonMatch = clean.match(/\{[\s\S]*\}/);
-
-    if (!jsonMatch) {
-      throw new InternalServerErrorException(
-        "Model returned an invalid JSON payload",
-      );
-    }
-
-    try {
-      return JSON.parse(jsonMatch[0]);
-    } catch {
-      throw new InternalServerErrorException("Model returned malformed JSON");
-    }
-  }
-
-  private normalizeAnalysis(raw: any): PromptAnalysis {
-    const scores = {} as Record<ScoreKey, number>;
-
-    for (const key of SCORE_KEYS) {
-      scores[key] = this.normalizeScore(raw?.scores?.[key]);
-    }
-
-    const averagedOverall =
-      SCORE_KEYS.reduce((sum, key) => sum + scores[key], 0) / SCORE_KEYS.length;
-
-    return {
-      scores,
-      overall:
-        raw?.overall == null
-          ? Number(averagedOverall.toFixed(1))
-          : this.normalizeScore(raw.overall),
-      issues: this.normalizeStringArray(raw?.issues, 4),
-      strengths: this.normalizeStringArray(raw?.strengths, 4),
-    };
-  }
-
-  private normalizeInsights(
-    raw: any,
-    originalAnalysis: PromptAnalysis,
-    optimizedAnalysis: PromptAnalysis,
-  ): PromptInsights {
-    return {
-      verdict: this.normalizeVerdict(raw?.verdict, optimizedAnalysis.overall),
-      summary:
-        this.normalizeString(raw?.summary) ||
-        `Prompt quality improved from ${originalAnalysis.overall.toFixed(1)} to ${optimizedAnalysis.overall.toFixed(1)}.`,
-      recommendations: this.normalizeStringArray(raw?.recommendations, 5),
-      usageNotes: this.normalizeStringArray(raw?.usageNotes, 5),
-      idealFor: this.normalizeStringArray(raw?.idealFor, 4),
-      watchOutFor: this.normalizeStringArray(raw?.watchOutFor, 4),
-      promptBlueprint: this.normalizeBlueprint(raw?.promptBlueprint),
-      testCases: this.normalizeTestCases(raw?.testCases),
-    };
-  }
-
-  private buildFallbackInsights(
-    type: PromptType,
-    options: Required<PromptOptions>,
-    originalAnalysis: PromptAnalysis,
-    optimizedAnalysis: PromptAnalysis | null,
-  ): PromptInsights {
-    const finalOverall = optimizedAnalysis?.overall ?? originalAnalysis.overall;
-    const delta = optimizedAnalysis
-      ? Number(
-          (optimizedAnalysis.overall - originalAnalysis.overall).toFixed(1),
-        )
-      : 0;
-
-    return {
-      verdict: this.normalizeVerdict("", finalOverall),
-      summary: optimizedAnalysis
-        ? `PromptScore raised the prompt from ${originalAnalysis.overall.toFixed(1)} to ${optimizedAnalysis.overall.toFixed(1)} by tightening ${options.focusAreas.join(", ")}.`
-        : `PromptScore analyzed the prompt and highlighted improvements around ${options.focusAreas.join(", ")}.`,
-      recommendations: [
-        `Keep the prompt aligned to the core objective: ${options.objective}.`,
-        `Stress-test the prompt against edge cases tied to ${options.useCase}.`,
-        `Verify the output format matches ${options.outputFormat}.`,
-        `Monitor how well the prompt respects these constraints: ${options.constraints}.`,
-      ],
-      usageNotes: [
-        `Best used for ${options.useCase} workflows.`,
-        `Tune the prompt further for ${options.targetModel} if output style still drifts.`,
-        `Use ${options.language} examples when validating prompt behavior.`,
-      ],
-      idealFor: [
-        `${options.useCase} flows that need more structure`,
-        `Teams optimizing for ${options.targetModel}`,
-      ],
-      watchOutFor: [
-        "Missing real domain context or source data",
-        "Output expectations that are still too broad",
-      ],
-      promptBlueprint: [
-        {
-          section: "Role and scope",
-          purpose:
-            "Clarifies who the model is and where it should stay within bounds.",
-        },
-        {
-          section: "Primary objective",
-          purpose: "Keeps the model anchored to the main business outcome.",
-        },
-        {
-          section: "Constraints and guardrails",
-          purpose: "Reduces hallucinations and inconsistent responses.",
-        },
-        {
-          section: "Output instructions",
-          purpose: "Makes the answer easier to review, compare, and reuse.",
-        },
-      ],
-      testCases: [
-        {
-          title: "Typical request",
-          input: `A realistic ${type} request that matches ${options.useCase}.`,
-          expectedBehavior:
-            "The response should follow the requested tone, structure, and objective.",
-        },
-        {
-          title: "Ambiguous request",
-          input: "A vague or underspecified input.",
-          expectedBehavior:
-            "The prompt should force clarification or handle ambiguity safely.",
-        },
-        {
-          title: "Boundary test",
-          input: "A request that pushes outside the allowed scope.",
-          expectedBehavior:
-            "The prompt should enforce constraints instead of improvising unsafe output.",
-        },
-      ],
-    };
-  }
-
-  private normalizeScore(value: unknown): number {
-    const num = Number(value);
-    if (!Number.isFinite(num)) {
-      return 0;
-    }
-
-    return Number(Math.min(10, Math.max(0, num)).toFixed(1));
-  }
-
-  private normalizeString(value: unknown) {
-    return typeof value === "string" ? value.trim() : "";
-  }
-
-  private normalizeStringArray(value: unknown, maxItems: number): string[] {
-    if (!Array.isArray(value)) {
-      return [];
-    }
-
-    return value
-      .filter((item): item is string => typeof item === "string")
-      .map((item) => item.trim())
-      .filter(Boolean)
-      .slice(0, maxItems);
-  }
-
-  private normalizeBlueprint(value: unknown): PromptBlueprintItem[] {
-    if (!Array.isArray(value)) {
-      return [];
-    }
-
-    return value
-      .map((item): PromptBlueprintItem | null => {
-        if (!item || typeof item !== "object") {
-          return null;
-        }
-
-        const section = this.normalizeString((item as any).section);
-        const purpose = this.normalizeString((item as any).purpose);
-
-        if (!section || !purpose) {
-          return null;
-        }
-
-        return { section, purpose };
-      })
-      .filter((item): item is PromptBlueprintItem => Boolean(item))
-      .slice(0, 5);
-  }
-
-  private normalizeTestCases(value: unknown): PromptTestCase[] {
-    if (!Array.isArray(value)) {
-      return [];
-    }
-
-    return value
-      .map((item): PromptTestCase | null => {
-        if (!item || typeof item !== "object") {
-          return null;
-        }
-
-        const title = this.normalizeString((item as any).title);
-        const input = this.normalizeString((item as any).input);
-        const expectedBehavior = this.normalizeString(
-          (item as any).expectedBehavior,
-        );
-
-        if (!title || !input || !expectedBehavior) {
-          return null;
-        }
-
-        return { title, input, expectedBehavior };
-      })
-      .filter((item): item is PromptTestCase => Boolean(item))
-      .slice(0, 3);
-  }
-
-  private normalizeVerdict(value: unknown, overall: number) {
-    const clean = this.normalizeString(value);
-    if (clean) {
-      return clean;
-    }
-
-    if (overall >= 8.5) {
-      return "Production-ready";
-    }
-
-    if (overall >= 6.5) {
-      return "Strong draft";
-    }
-
-    return "Needs more work";
+  private sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }

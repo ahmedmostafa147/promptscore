@@ -1,16 +1,19 @@
+import { useTranslations } from 'next-intl';
 import styles from './HowItWorks.module.css';
 
-const STEPS = [
-  { num: '01', title: 'Configure', text: 'Set the use case, target model, tone, and constraints.' },
-  { num: '02', title: 'Analyze', text: 'PromptScore scores 6 dimensions, rewrites, and generates a prompt package.' },
-  { num: '03', title: 'Validate', text: 'Compare the delta, review the blueprint, and run test cases.' },
-];
-
 export default function HowItWorks() {
+  const t = useTranslations('How');
+
+  const STEPS = [
+    { num: t('step1Num'), title: t('step1Title'), text: t('step1Text') },
+    { num: t('step2Num'), title: t('step2Title'), text: t('step2Text') },
+    { num: t('step3Num'), title: t('step3Title'), text: t('step3Text') },
+  ];
+
   return (
     <section id="how" className={styles.section}>
-      <span className={styles.eyebrow}>How PromptScore works</span>
-      <h2 className={styles.heading}>Define, optimize, validate.</h2>
+      <span className={styles.eyebrow}>{t('eyebrow')}</span>
+      <h2 className={styles.heading}>{t('heading')}</h2>
 
       <div className={styles.stepsRow}>
         {STEPS.map(step => (

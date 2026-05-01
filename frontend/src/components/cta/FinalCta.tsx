@@ -1,16 +1,19 @@
+import { useTranslations } from 'next-intl';
 import styles from './FinalCta.module.css';
 
 export default function FinalCta() {
+  const t = useTranslations('Cta');
+
   return (
     <section className={styles.cta}>
       <div>
-        <span className={styles.eyebrow}>Ready to ship stronger prompts?</span>
+        <span className={styles.eyebrow}>{t('eyebrow')}</span>
         <h2 className={styles.heading}>
-          Score your first prompt in 30 seconds. No signup required.
+          {t('heading')}
         </h2>
       </div>
       <a href="#tool" className={styles.btnPrimary}>
-        Open the optimizer →
+        {t('btn')}
       </a>
     </section>
   );

@@ -1,6 +1,33 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useTranslations, useLocale } from 'next-intl';
+import { useRouter, usePathname } from 'next/navigation';
+import { useTheme } from 'next-themes';
 import styles from './Navbar.module.css';
 
 export default function Navbar() {
+  const t = useTranslations('Navbar');
+  const locale = useLocale();
+  const router = useRouter();
+  const pathname = usePathname();
+  const { theme, setTheme } = useTheme();
+
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const toggleLanguage = () => {
+    const nextLocale = locale === 'en' ? 'ar' : 'en';
+    const newPath = pathname.replace(`/${locale}`, `/${nextLocale}`);
+    router.push(newPath || `/${nextLocale}`);
+  };
+
+  const toggleTheme = () => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  };
   return (
     <header className={styles.nav}>
       <a href="#top" className={styles.brand}>
@@ -14,14 +41,22 @@ export default function Navbar() {
       </a>
 
       <nav className={styles.navLinks}>
-        <a href="#tool">Tool</a>
-        <a href="#methodology">Methodology</a>
-        <a href="#pricing">Pricing</a>
+        <a href="#tool">{t('product')}</a>
+        <a href="#methodology">{t('methodology')}</a>
+        <a href="#pricing">{t('pricing')}</a>
       </nav>
 
-      <a href="#tool" className={styles.navCta}>
-        Score a prompt free →
-      </a>
+      <div className={styles.navActions}>
+        <button onClick={toggleTheme} className={styles.iconBtn} aria-label="Toggle theme">
+          {mounted ? (theme === 'dark' ? '☀️' : '🌙') : '☀️'}
+        </button>
+        <button onClick={toggleLanguage} className={styles.iconBtn} aria-label="Toggle language">
+          {locale === 'en' ? 'عربي' : 'EN'}
+        </button>
+        <a href="#tool" className={styles.navCta}>
+          {t('getStarted')} →
+        </a>
+      </div>
     </header>
   );
 }

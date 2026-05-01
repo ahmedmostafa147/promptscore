@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import styles from './ToolSection.module.css';
 import { PromptTestCase } from './tool-types';
 
@@ -6,15 +7,17 @@ interface TestCasesGridProps {
 }
 
 export default function TestCasesGrid({ items }: TestCasesGridProps) {
+  const t = useTranslations('Tool.testCasesGrid');
+
   return (
     <div className={styles.notesWrap}>
-      <div className={styles.subSectionLabel}>Validation test cases</div>
+      <div className={styles.subSectionLabel}>{t('title')}</div>
       <div className={styles.testGrid}>
         {items.map(item => (
           <article key={item.title} className={styles.testCard}>
             <h4>{item.title}</h4>
-            <p><strong>Input:</strong> {item.input}</p>
-            <p><strong>Expected:</strong> {item.expectedBehavior}</p>
+            <p><strong>{t('input')}:</strong> {item.input}</p>
+            <p><strong>{t('expectedBehavior')}:</strong> {item.expectedBehavior}</p>
           </article>
         ))}
       </div>

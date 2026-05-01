@@ -1,0 +1,212 @@
+{
+  "Hero": {
+    "badge": "PromptScore Beta is Live",
+    "title": "Score, diagnose, and fix your",
+    "titleHighlight": "prompts",
+    "titleEnd": "before they ship.",
+    "subtitle": "Stop guessing if your LLM prompts are good enough. Get an objective quality score, uncover hidden edge cases, and instantly generate production-ready improvements.",
+    "cta": "Optimize Your Prompt — Free",
+    "ctaSub": "No credit card required. Works with GPT-4, Claude & Gemini."
+  },
+  "Stats": {
+    "users": "Users Tried",
+    "prompts": "Prompts Processed",
+    "improvement": "Average Improvement"
+  },
+  "Navbar": {
+    "product": "Product",
+    "methodology": "Methodology",
+    "pricing": "Pricing",
+    "login": "Login",
+    "getStarted": "Get Started"
+  },
+  "Tool": {
+    "title": "Prompt optimizer",
+    "badge": "Free beta",
+    "hideControls": "Hide strategy controls",
+    "showControls": "Show strategy controls",
+    "controlsHint": "Configure intent, audience, constraints, and focus areas.",
+    "useCase": "Use case",
+    "targetModel": "Target model",
+    "objective": "Primary objective",
+    "objectivePlaceholder": "What outcome should the prompt drive?",
+    "constraints": "Must-have constraints",
+    "constraintsPlaceholder": "What must the model avoid, include, or respect?",
+    "focusAreas": "Optimization focus",
+    "recentRuns": "Recent Runs",
+    "noRecent": "No recent runs",
+    "analyzeBtn": "Score & Optimize",
+    "analyzing": "Analyzing...",
+    "errorEmpty": "Please enter a prompt first.",
+    "useCases": {
+      "general-assistant": "General assistant",
+      "customer-support": "Customer support",
+      "research-analysis": "Research and analysis",
+      "coding-agent": "Coding agent",
+      "marketing-copy": "Marketing copy",
+      "image-generation": "Image generation",
+      "video-generation": "Video generation"
+    },
+    "focusAreasList": {
+      "clarity": "Clarity",
+      "guardrails": "Guardrails",
+      "structure": "Structure",
+      "reasoning": "Reasoning",
+      "creativity": "Creativity",
+      "conversion": "Conversion"
+    },
+    "steps": {
+      "1": "Scoring original",
+      "2": "Rewriting",
+      "3": "Scoring optimized"
+    },
+    "types": {
+      "text": {
+        "label": "Text",
+        "helper": "Chatbots, agents, and LLM workflows",
+        "example": "You are a customer support agent. Help users with their questions. Be nice and professional. Don't answer questions that are not related to our product. Our product is a project management tool.",
+        "placeholder": "Paste your text prompt here...\n\nExample:\nYou are a helpful assistant. Answer questions accurately and ask clarifying questions when the request is ambiguous."
+      },
+      "image": {
+        "label": "Image",
+        "helper": "Midjourney, Flux, and image generation tools",
+        "example": "Create a cinematic product shot of a matte black smartwatch on a reflective stone surface at sunrise, with warm rim lighting, soft fog, shallow depth of field, ultra-detailed textures, and premium editorial style.",
+        "placeholder": "Paste your image prompt here...\n\nExample:\nA cinematic portrait of a founder in a modern workspace, dramatic side lighting, 85mm lens, shallow depth of field, realistic skin texture, muted earth-tone palette."
+      },
+      "video": {
+        "label": "Video",
+        "helper": "Runway, Veo, and cinematic scene prompts",
+        "example": "Generate a 12-second tracking shot of a futuristic train entering a neon-lit desert station at night, with drifting dust, dynamic reflections, realistic motion blur, and a slow dramatic camera push.",
+        "placeholder": "Paste your video prompt here...\n\nExample:\nAn 8-second cinematic drone shot that rises above ocean cliffs at golden hour, revealing a glass house, smooth camera motion, realistic waves, and natural film color grading."
+      }
+    },
+    "loadExample": "Load {type} example",
+    "recentRunsTitle": "Recent analyses",
+    "recentRunsHint": "Saved in this browser",
+    "resultsSummary": {
+      "verdict": "Verdict",
+      "scoreDelta": "Score delta",
+      "original": "Original",
+      "optimized": "Optimized",
+      "strategyFit": "Strategy fit"
+    },
+    "scoreComparison": {
+      "title": "Score comparison",
+      "original": "Original",
+      "optimized": "Optimized"
+    },
+    "dims": {
+      "clarity": "Clarity",
+      "specificity": "Specificity",
+      "constraints": "Constraints",
+      "context": "Context",
+      "edge_safety": "Edge safety",
+      "efficiency": "Token efficiency"
+    },
+    "issuesStrengths": {
+      "issuesFound": "Issues found",
+      "issue": "Issue",
+      "strengthsKept": "Strengths kept",
+      "strength": "Strength"
+    },
+    "optimizedPrompt": {
+      "title": "Optimized prompt",
+      "rewrittenOutput": "Rewritten output",
+      "copyPrompt": "Copy prompt",
+      "copiedPrompt": "Copied prompt",
+      "copyReport": "Copy report",
+      "copiedReport": "Copied report",
+      "reportTitle": "PromptScore Report",
+      "promptType": "Prompt type",
+      "useCase": "Use case",
+      "targetModel": "Target model",
+      "tone": "Tone",
+      "language": "Language",
+      "verdict": "Verdict",
+      "scoreDelta": "Score delta",
+      "summary": "Summary",
+      "optimizedTitle": "Optimized Prompt",
+      "recommendations": "Recommendations",
+      "promptBlueprint": "Prompt Blueprint",
+      "testCases": "Test Cases",
+      "expected": "Expected"
+    },
+    "insightsGrid": {
+      "recommendations": "Recommendations",
+      "usageNotes": "Usage notes",
+      "bestFit": "Best fit",
+      "idealFor": "Ideal for",
+      "watchOutFor": "Watch out for"
+    },
+    "blueprintGrid": {
+      "title": "Prompt blueprint"
+    },
+    "testCasesGrid": {
+      "title": "Validation test cases",
+      "input": "Input",
+      "expectedBehavior": "Expected"
+    }
+  },
+  "How": {
+    "eyebrow": "How PromptScore works",
+    "heading": "Define, optimize, validate.",
+    "step1Num": "01",
+    "step1Title": "Configure",
+    "step1Text": "Set the use case, target model, tone, and constraints.",
+    "step2Num": "02",
+    "step2Title": "Analyze",
+    "step2Text": "PromptScore scores 6 dimensions, rewrites, and generates a prompt package.",
+    "step3Num": "03",
+    "step3Title": "Validate",
+    "step3Text": "Compare the delta, review the blueprint, and run test cases."
+  },
+  "Trust": {
+    "eyebrow": "Why trust the score",
+    "heading": "Evidence-based scoring, not subjective opinion.",
+    "subtitle": "Every prompt is evaluated across 6 quality dimensions derived from production prompt engineering best practices.",
+    "dim1Title": "Clarity",
+    "dim1Desc": "Is the instruction unambiguous? Can the model parse the intent without guessing?",
+    "dim2Title": "Specificity",
+    "dim2Desc": "Does the prompt define scope, constraints, and expected output format?",
+    "dim3Title": "Constraints",
+    "dim3Desc": "Are guardrails, boundaries, and safety rules explicitly stated?",
+    "dim4Title": "Context",
+    "dim4Desc": "Does the prompt provide enough background for the model to reason correctly?",
+    "dim5Title": "Edge safety",
+    "dim5Desc": "Does the prompt handle edge cases, ambiguity, and adversarial inputs?",
+    "dim6Title": "Token efficiency",
+    "dim6Desc": "Is the prompt concise without sacrificing instruction quality?",
+    "demoLabel": "Before → After demo",
+    "demoDelta": "+5.5 score improvement",
+    "demoBefore": "Before",
+    "demoBeforePrompt": "\"Write me a support email\"",
+    "demoAfter": "After",
+    "demoAfterPrompt": "\"Draft a professional support email for a delayed order. Tone: empathetic. Include: apology, ETA, compensation offer. Max 150 words. Do not blame logistics partner.\""
+  },
+  "Pricing": {
+    "eyebrow": "Pricing",
+    "heading": "Start free. Scale when ready.",
+    "subtitle": "Full optimizer access during beta. Team features coming soon.",
+    "freeTier": "Free Beta",
+    "freePrice": "$0",
+    "freeNote": "Available now",
+    "free1": "Prompt optimizer for text, image, and video",
+    "free2": "Advanced strategy controls",
+    "free3": "Blueprint, recommendations, and test cases",
+    "free4": "Local recent-run history and report export",
+    "freeCta": "Start scoring prompts",
+    "proTier": "Pro & Team",
+    "proPrice": "Soon",
+    "proNote": "Planned next",
+    "pro1": "Saved prompt libraries across devices",
+    "pro2": "Project-level scoring rubrics",
+    "pro3": "Review flows, versioning, and collaboration",
+    "pro4": "Analytics, governance, and shared reports",
+    "proCta": "Join the waitlist"
+  },
+  "Cta": {
+    "eyebrow": "Ready to ship stronger prompts?",
+    "heading": "Score your first prompt in 30 seconds. No signup required.",
+    "btn": "Open the optimizer →"
+  }
+}

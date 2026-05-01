@@ -1,5 +1,6 @@
 import Navbar from '@/components/navbar/Navbar';
 import HeroSection from '@/components/hero/HeroSection';
+import StatsSection from '@/components/stats/StatsSection';
 import ToolSection from '@/components/tool/ToolSection';
 import HowItWorks from '@/components/how-it-works/HowItWorks';
 import TrustSection from '@/components/trust/TrustSection';
@@ -13,6 +14,7 @@ export default function Home() {
       <div className={styles.glow} aria-hidden="true" />
       <Navbar />
       <HeroSection />
+      <StatsSection />
       <ToolSection />
       <HowItWorks />
       <TrustSection />

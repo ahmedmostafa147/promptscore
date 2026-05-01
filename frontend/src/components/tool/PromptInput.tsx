@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import styles from './ToolSection.module.css';
 import { PromptType, PROMPT_TYPES } from './tool-types';
 
@@ -15,6 +16,7 @@ export default function PromptInput({
   type, setType, prompt, setPrompt,
   loading, onAnalyze, onLoadExample,
 }: PromptInputProps) {
+  const t = useTranslations('Tool');
   const selectedType = PROMPT_TYPES.find(t => t.key === type) ?? PROMPT_TYPES[0];
 
   return (
@@ -37,31 +39,34 @@ export default function PromptInput({
                 className={`${styles.typeTab} ${type === option.key ? styles.typeTabActive : ''}`}
                 onClick={() => setType(option.key)}
               >
-                {option.label}
+                {t(`types.${option.key}.label`)}
               </button>
             ))}
           </div>
         </div>
 
         <div className={styles.promptMeta}>
-          <span className={styles.typePill}>{selectedType.label} prompt</span>
-          <span className={styles.typeHelper}>{selectedType.helper}</span>
+          <span className={styles.typePill}>{t(`types.${selectedType.key}.label`)}</span>
+          <span className={styles.typeHelper}>{t(`types.${selectedType.key}.helper`)}</span>
         </div>
 
         <textarea
           className={styles.textarea}
           value={prompt}
           onChange={e => setPrompt(e.target.value)}
-          placeholder={selectedType.placeholder}
+          placeholder={t(`types.${selectedType.key}.placeholder`)}
         />
       </div>
 
       <div className={styles.actions}>
         <button className={styles.btnPrimaryButton} onClick={onAnalyze} disabled={loading}>
-          {loading ? 'Analyzing...' : 'Score & optimize prompt'}
+          {loading ? t('analyzing') : t('analyzeBtn')}
         </button>
-        <button className={styles.btnGhostButton} onClick={onLoadExample}>
-          Load {selectedType.label.toLowerCase()} example
+        <button className={styles.btnGhostButton} onClick={() => {
+          setPrompt(t(`types.${selectedType.key}.example`));
+          onLoadExample();
+        }}>
+          {t('loadExample', { type: t(`types.${selectedType.key}.label`) })}
         </button>
         <span className={styles.charCount}>{prompt.length} chars</span>
       </div>

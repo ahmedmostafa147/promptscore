@@ -6,9 +6,8 @@ export class OpenRouterClient {
 
   // High-performance free models for fallback routing
   private readonly models = [
-    
-    "liquid/lfm-2.5-1.2b-thinking:free",
     "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "liquid/lfm-2.5-1.2b-thinking:free",
     "openai/gpt-oss-120b:free"
   ];
 

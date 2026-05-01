@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import styles from './ToolSection.module.css';
 import { ScoreData, DIMS, scoreColor } from './tool-types';
 
@@ -7,6 +8,8 @@ interface ScoreComparisonProps {
 }
 
 function ScorePanel({ label, data, accent }: { label: string; data: ScoreData; accent?: boolean }) {
+  const t = useTranslations('Tool');
+  
   return (
     <div className={`${styles.panel} ${accent ? styles.panelAccent : ''}`}>
       <div className={styles.panelHeader}>
@@ -21,7 +24,7 @@ function ScorePanel({ label, data, accent }: { label: string; data: ScoreData; a
           return (
             <div key={dim.key} className={styles.dim}>
               <div className={styles.dimHeader}>
-                <span className={styles.dimName}>{dim.label}</span>
+                <span className={styles.dimName}>{t(`dims.${dim.key}`)}</span>
                 <span style={{ color: scoreColor(value), fontSize: 12 }}>{value.toFixed(1)}</span>
               </div>
               <div className={styles.barTrack}>
@@ -39,12 +42,24 @@ function ScorePanel({ label, data, accent }: { label: string; data: ScoreData; a
 }
 
 export default function ScoreComparison({ original, optimized }: ScoreComparisonProps) {
+  const t = useTranslations('Tool');
+  
+  const originalData = { ...original, scores: original.scores };
+  const optimizedData = { ...optimized, scores: optimized.scores };
+
   return (
     <>
-      <div className={styles.subSectionLabel}>Score comparison</div>
+      <div className={styles.subSectionLabel}>{t('scoreComparison.title')}</div>
       <div className={styles.panels}>
-        <ScorePanel label="Original" data={original} />
-        <ScorePanel label="Optimized" data={optimized} accent />
+        <ScorePanel 
+          label={t('scoreComparison.original')} 
+          data={original} 
+        />
+        <ScorePanel 
+          label={t('scoreComparison.optimized')} 
+          data={optimized} 
+          accent 
+        />
       </div>
     </>
   );

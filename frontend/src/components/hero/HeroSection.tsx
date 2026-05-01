@@ -1,25 +1,27 @@
+import { useTranslations } from 'next-intl';
 import styles from './HeroSection.module.css';
 
 export default function HeroSection() {
+  const t = useTranslations('Hero');
+
   return (
     <section id="top" className={styles.hero}>
-      <span className={styles.eyebrow}>Built for AI teams shipping to production</span>
+      <span className={styles.eyebrow}>{t('badge')}</span>
 
       <h1 className={styles.title}>
-        Score, diagnose, and fix your prompts before they ship.
+        {t('title')} <span style={{color: 'var(--accent2)'}}>{t('titleHighlight')}</span> {t('titleEnd')}
       </h1>
 
       <p className={styles.subtitle}>
-        PromptScore evaluates your prompt across 6 quality dimensions, rewrites it
-        with strategy controls, and generates validation test cases — in one workflow.
+        {t('subtitle')}
       </p>
 
       <div className={styles.actions}>
         <a href="#tool" className={styles.btnPrimary}>
-          Score your first prompt — free
+          {t('cta')}
         </a>
         <a href="#methodology" className={styles.btnGhost}>
-          See how scoring works
+          {t('ctaSub')}
         </a>
       </div>
 

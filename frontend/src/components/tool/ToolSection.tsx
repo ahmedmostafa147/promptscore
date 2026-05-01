@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import styles from './ToolSection.module.css';
 
 import {
@@ -23,6 +24,7 @@ import IssuesStrengths from './IssuesStrengths';
 const RECENT_RUNS_KEY = 'promptscore-recent-runs';
 
 export default function ToolSection() {
+  const t = useTranslations('Tool');
   const [prompt, setPrompt] = useState('');
   const [type, setType] = useState<PromptType>('text');
   const [useCase, setUseCase] = useState('general-assistant');
@@ -116,17 +118,17 @@ export default function ToolSection() {
       <div className={styles.toolShell}>
         <div className={styles.toolTop}>
           <div>
-            <h3 className={styles.toolTitle}>Prompt optimizer</h3>
+            <h3 className={styles.toolTitle}>{t('title')}</h3>
           </div>
-          <span className={styles.toolBadge}>Free beta</span>
+          <span className={styles.toolBadge}>{t('badge')}</span>
         </div>
 
         <div className={styles.toolToolbar}>
           <button type="button" className={styles.inlineToggle} onClick={() => setShowAdvanced(c => !c)}>
-            {showAdvanced ? 'Hide strategy controls' : 'Show strategy controls'}
+            {showAdvanced ? t('hideControls') : t('showControls')}
           </button>
           <span className={styles.inlineHint}>
-            Configure intent, audience, constraints, and focus areas.
+            {t('controlsHint')}
           </span>
         </div>
 
@@ -134,11 +136,7 @@ export default function ToolSection() {
           <StrategyControls
             useCase={useCase} setUseCase={setUseCase}
             targetModel={targetModel} setTargetModel={setTargetModel}
-            tone={tone} setTone={setTone}
-            language={language} setLanguage={setLanguage}
             objective={objective} setObjective={setObjective}
-            audience={audience} setAudience={setAudience}
-            outputFormat={outputFormat} setOutputFormat={setOutputFormat}
             constraints={constraints} setConstraints={setConstraints}
             focusAreas={focusAreas} toggleFocusArea={toggleFocusArea}
           />

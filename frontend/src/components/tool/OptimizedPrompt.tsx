@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import styles from './ToolSection.module.css';
-import { Result, useCaseLabel } from './tool-types';
+import { Result } from './tool-types';
 
 interface OptimizedPromptProps {
   result: Result;
@@ -11,6 +12,8 @@ interface OptimizedPromptProps {
 }
 
 export default function OptimizedPrompt({ result, useCase, targetModel, tone, language }: OptimizedPromptProps) {
+  const t = useTranslations('Tool');
+  const t2 = useTranslations('Tool.optimizedPrompt');
   const [copied, setCopied] = useState(false);
   const [reportCopied, setReportCopied] = useState(false);
 
@@ -22,30 +25,30 @@ export default function OptimizedPrompt({ result, useCase, targetModel, tone, la
 
   function copyReport() {
     const report = [
-      '# PromptScore Report',
+      `# ${t2('reportTitle')}`,
       '',
-      `- Prompt type: ${result.context.type}`,
-      `- Use case: ${useCaseLabel(useCase)}`,
-      `- Target model: ${targetModel}`,
-      `- Tone: ${tone}`,
-      `- Language: ${language}`,
-      `- Verdict: ${result.insights.verdict}`,
-      `- Score delta: ${result.delta > 0 ? '+' : ''}${result.delta.toFixed(1)}`,
+      `- ${t2('promptType')}: ${t(`types.${result.context.type}.label`)}`,
+      `- ${t2('useCase')}: ${t(`useCases.${useCase}`)}`,
+      `- ${t2('targetModel')}: ${targetModel}`,
+      `- ${t2('tone')}: ${tone}`,
+      `- ${t2('language')}: ${language}`,
+      `- ${t2('verdict')}: ${result.insights.verdict}`,
+      `- ${t2('scoreDelta')}: ${result.delta > 0 ? '+' : ''}${result.delta.toFixed(1)}`,
       '',
-      '## Summary',
+      `## ${t2('summary')}`,
       result.insights.summary,
       '',
-      '## Optimized Prompt',
+      `## ${t2('optimizedTitle')}`,
       result.optimized.prompt,
       '',
-      '## Recommendations',
+      `## ${t2('recommendations')}`,
       ...result.insights.recommendations.map(i => `- ${i}`),
       '',
-      '## Prompt Blueprint',
+      `## ${t2('promptBlueprint')}`,
       ...result.insights.promptBlueprint.map(i => `- ${i.section}: ${i.purpose}`),
       '',
-      '## Test Cases',
-      ...result.insights.testCases.map(i => `- ${i.title}: ${i.input} | Expected: ${i.expectedBehavior}`),
+      `## ${t2('testCases')}`,
+      ...result.insights.testCases.map(i => `- ${i.title}: ${i.input} | ${t2('expected')}: ${i.expectedBehavior}`),
     ].join('\n');
 
     navigator.clipboard.writeText(report);
@@ -55,16 +58,16 @@ export default function OptimizedPrompt({ result, useCase, targetModel, tone, la
 
   return (
     <div className={styles.rewriteWrap}>
-      <div className={styles.subSectionLabel}>Optimized prompt</div>
+      <div className={styles.subSectionLabel}>{t2('title')}</div>
       <div className={styles.improvedPanel}>
         <div className={styles.improvedHeader}>
-          <span className={styles.improvedTitle}>Rewritten output</span>
+          <span className={styles.improvedTitle}>{t2('rewrittenOutput')}</span>
           <div className={styles.copyActions}>
             <button className={styles.copyBtn} onClick={copyPrompt}>
-              {copied ? 'Copied prompt' : 'Copy prompt'}
+              {copied ? t2('copiedPrompt') : t2('copyPrompt')}
             </button>
             <button className={styles.copyBtn} onClick={copyReport}>
-              {reportCopied ? 'Copied report' : 'Copy report'}
+              {reportCopied ? t2('copiedReport') : t2('copyReport')}
             </button>
           </div>
         </div>
