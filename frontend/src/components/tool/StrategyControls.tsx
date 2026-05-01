@@ -8,6 +8,7 @@ interface StrategyControlsProps {
   setUseCase: (v: string) => void;
   targetModel: string;
   setTargetModel: (v: string) => void;
+  objective: string;
   setObjective: (v: string) => void;
   constraints: string;
   setConstraints: (v: string) => void;
