@@ -1,0 +1,84 @@
+import type { Metadata } from 'next';
+import '../globals.css';
+import { getMessages } from 'next-intl/server';
+import Providers from '@/components/Providers';
+
+export function generateStaticParams() {
+  return [
+    { locale: 'en' },
+    { locale: 'ar' }
+  ];
+}
+export const metadata: Metadata = {
+  metadataBase: new URL('https://promptscore.app'),
+  title: 'PromptScore | Score and optimize AI prompts',
+  description:
+    'PromptScore helps teams score, rewrite, and improve AI prompts for text, image, and video workflows.',
+  keywords: [
+    'prompt engineering', 'AI prompts', 'prompt optimizer', 'LLM prompts',
+    'ChatGPT prompts', 'Claude prompts', 'Gemini prompts', 'prompt scoring',
+    'prompt quality', 'image prompts', 'video prompts', 'Midjourney prompts',
+  ],
+  robots: { index: true, follow: true },
+  alternates: {
+    canonical: 'https://promptscore.app/en',
+    languages: { en: '/en', ar: '/ar' },
+  },
+  openGraph: {
+    title: 'PromptScore | Score and optimize AI prompts',
+    description:
+      'Diagnose weak prompts, rewrite them with stronger structure, and compare before and after quality in one screen.',
+    type: 'website',
+    url: 'https://promptscore.app',
+    siteName: 'PromptScore',
+    locale: 'en_US',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'PromptScore — Score, diagnose, and fix your prompts' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'PromptScore | Score and optimize AI prompts',
+    description:
+      'Diagnose weak prompts, rewrite them with stronger structure, and compare before and after quality in one screen.',
+    images: ['/og-image.png'],
+  },
+};
+
+export default async function RootLayout({
+  children,
+  params: { locale }
+}: {
+  children: React.ReactNode;
+  params: { locale: string };
+}) {
+  const messages = await getMessages();
+
+  return (
+    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} suppressHydrationWarning>
+      <head>
+        <link
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className={locale === 'ar' ? 'font-arabic' : 'font-english'}>
+        <a href="#tool" className="skipLink">Skip to main content</a>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'SoftwareApplication',
+            name: 'PromptScore',
+            applicationCategory: 'DeveloperApplication',
+            operatingSystem: 'Web',
+            description: 'Score, diagnose, and optimize AI prompts for text, image, and video workflows.',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+            url: 'https://promptscore.app',
+          })}}
+        />
+        <Providers locale={locale} messages={messages as Record<string, unknown>}>
+            {children}
+        </Providers>
+      </body>
+    </html>
+  );
+}
