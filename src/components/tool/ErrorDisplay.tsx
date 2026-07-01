@@ -1,16 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Clock, Hourglass, AlertTriangle, Key, AlertCircle } from 'lucide-react';
 import styles from './ToolSection.module.css';
 import { StructuredError } from './error-types';
 
-const ICONS: Record<string, string> = {
-  'rate-limit': '⏱',
-  timeout: '⌛',
-  network: '⚠',
-  'api-key': '⛔',
-  validation: '✏',
-  generic: '⚠',
+const ICONS: Record<string, React.ComponentType<{ size?: number | string }>> = {
+  'rate-limit': Clock,
+  timeout: Hourglass,
+  network: AlertTriangle,
+  'api-key': Key,
+  validation: AlertCircle,
+  generic: AlertTriangle,
 };
 
 interface ErrorDisplayProps {
@@ -31,10 +32,12 @@ export default function ErrorDisplay({ error, onRetry }: ErrorDisplayProps) {
     return () => clearInterval(id);
   }, [countdown]);
 
+  const IconComponent = ICONS[error.kind] || ICONS.generic;
+
   return (
     <div className={styles.errorPanel} role="alert" aria-live="assertive">
       <div className={styles.errorHeader}>
-        <span className={styles.errorIcon}>{ICONS[error.kind]}</span>
+        <span className={styles.errorIcon}><IconComponent size={20} /></span>
         <span className={styles.errorTitle}>{error.message}</span>
       </div>
       <p className={styles.errorSuggestion}>{error.suggestion}</p>

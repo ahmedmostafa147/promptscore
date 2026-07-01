@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
+import { Sun, Moon } from 'lucide-react';
 import styles from './Navbar.module.css';
 
 export default function Navbar() {
@@ -46,7 +47,7 @@ export default function Navbar() {
 
       <div className={styles.navActions}>
         <button onClick={toggleTheme} className={styles.iconBtn} aria-label="Toggle theme">
-          {mounted ? (theme === 'dark' ? '☀️' : '🌙') : '☀️'}
+          {mounted ? (theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />) : <Sun size={18} />}
         </button>
         <button onClick={toggleLanguage} className={styles.iconBtn} aria-label="Toggle language">
           {locale === 'en' ? 'عربي' : 'EN'}
