@@ -1,6 +1,5 @@
 import { useTranslations } from 'next-intl';
-import styles from './ToolSection.module.css';
-import { PromptType, PROMPT_TYPES } from './tool-types';
+import { PromptType } from './tool-types';
 
 interface PromptInputProps {
   type: PromptType;
@@ -10,67 +9,90 @@ interface PromptInputProps {
   loading: boolean;
   onAnalyze: () => void;
   onLoadExample: () => void;
+  onToggleAdvanced?: () => void;
+  showAdvanced?: boolean;
 }
 
 export default function PromptInput({
-  type, setType, prompt, setPrompt,
-  loading, onAnalyze, onLoadExample,
+  prompt, setPrompt, loading, onAnalyze, onToggleAdvanced, showAdvanced
 }: PromptInputProps) {
   const t = useTranslations('Tool');
-  const selectedType = PROMPT_TYPES.find(t => t.key === type) ?? PROMPT_TYPES[0];
 
   return (
-    <>
-      <div className={styles.promptBox}>
-        <div className={styles.promptBoxHeader}>
-          <div className={styles.promptFile}>
-            <span className={`${styles.dot} ${styles.r}`} />
-            <span className={`${styles.dot} ${styles.y}`} />
-            <span className={`${styles.dot} ${styles.g}`} />
-            <span className={styles.fileName}>{selectedType.fileName}</span>
+    <div className="relative max-w-3xl mx-auto mt-16 group">
+      <div className="absolute inset-0 bg-primary/5 blur-3xl rounded-3xl group-hover:bg-primary/10 transition-all duration-700"></div>
+      
+      {/* Floating Micro-labels */}
+      <div className="absolute -top-4 -right-4 md:-right-8 bg-surface-container-high border border-primary/20 px-4 py-2 rounded-full flex items-center gap-2 float-animation z-10">
+        <span className="material-symbols-outlined text-primary text-sm">auto_awesome</span>
+        <span className="font-label-code text-label-code text-primary">تحسين تلقائي v2.0</span>
+      </div>
+      <div className="absolute -bottom-6 -left-4 md:-left-8 bg-surface-container-high border border-primary/20 px-4 py-2 rounded-full flex items-center gap-2 float-animation z-10" style={{ animationDelay: '1.5s' }}>
+        <span className="material-symbols-outlined text-secondary text-sm">verified_user</span>
+        <span className="font-label-code text-label-code text-secondary">دقة 99.8%</span>
+      </div>
+      
+      <div className="glass-card rounded-[2rem] p-1 md:p-1 overflow-hidden relative">
+        <div className="bg-surface-container-lowest/60 rounded-[1.8rem] p-6 md:p-8">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-error/50"></div>
+              <div className="w-3 h-3 rounded-full bg-secondary/50"></div>
+              <div className="w-3 h-3 rounded-full bg-primary/50"></div>
+            </div>
+            <span className="font-label-code text-label-code text-on-surface-variant opacity-50 uppercase tracking-widest">
+              PROMPT_LAB_2026
+            </span>
           </div>
-          <div className={styles.typeTabs} role="tablist" aria-label="Prompt type">
-            {PROMPT_TYPES.map(option => (
-              <button
-                key={option.key}
+          
+          <textarea
+            className="w-full bg-transparent border-none focus:ring-0 text-on-surface font-body-base text-lg md:text-xl resize-none min-h-[180px] placeholder:text-on-surface-variant/30"
+            dir="auto"
+            placeholder={t('types.text.placeholder')}
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+          />
+          
+          <div className="flex flex-col md:flex-row items-center justify-between mt-8 pt-6 border-t border-outline-variant/10 gap-4">
+            <div className="flex gap-3">
+              <button 
                 type="button"
-                role="tab"
-                aria-selected={type === option.key}
-                className={`${styles.typeTab} ${type === option.key ? styles.typeTabActive : ''}`}
-                onClick={() => setType(option.key)}
+                onClick={onToggleAdvanced}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors font-label-code text-label-code ${showAdvanced ? 'bg-primary/20 text-primary' : 'bg-surface-container-high text-on-surface-variant hover:text-primary'}`}
               >
-                {t(`types.${option.key}.label`)}
+                <span className="material-symbols-outlined text-[18px]">settings_ethernet</span>
+                نمط المعالج
               </button>
-            ))}
+              
+              <button 
+                type="button"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label-code text-label-code hover:text-primary transition-colors"
+              >
+                <span className="material-symbols-outlined text-[18px]">history</span>
+                السجل
+              </button>
+            </div>
+            
+            <button 
+              onClick={onAnalyze}
+              disabled={loading}
+              className={`w-full md:w-auto text-on-primary font-bold px-10 py-4 rounded-xl flex items-center justify-center gap-3 transition-all ${loading ? 'bg-surface-container-high opacity-70 cursor-not-allowed' : 'bg-primary accent-glow hover:scale-[1.02] active:scale-95'}`}
+            >
+              {loading ? (
+                <>
+                  <span className="material-symbols-outlined animate-spin">sync</span>
+                  {t('analyzing')}
+                </>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>analytics</span>
+                  {t('analyzeBtn')}
+                </>
+              )}
+            </button>
           </div>
         </div>
-
-        <div className={styles.promptMeta}>
-          <span className={styles.typePill}>{t(`types.${selectedType.key}.label`)}</span>
-          <span className={styles.typeHelper}>{t(`types.${selectedType.key}.helper`)}</span>
-        </div>
-
-        <textarea
-          className={styles.textarea}
-          value={prompt}
-          onChange={e => setPrompt(e.target.value)}
-          placeholder={t(`types.${selectedType.key}.placeholder`)}
-          aria-label={t(`types.${selectedType.key}.label`) + ' prompt input'}
-        />
       </div>
-
-      <div className={styles.actions}>
-        <button className={styles.btnPrimaryButton} onClick={onAnalyze} disabled={loading}>
-          {loading ? t('analyzing') : t('analyzeBtn')}
-        </button>
-        <button className={styles.btnGhostButton} onClick={() => {
-          setPrompt(t(`types.${selectedType.key}.example`));
-          onLoadExample();
-        }}>
-          {t('loadExample', { type: t(`types.${selectedType.key}.label`) })}
-        </button>
-        <span className={styles.charCount}>{prompt.length} chars</span>
-      </div>
-    </>
+    </div>
   );
 }

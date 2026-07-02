@@ -1,15 +1,20 @@
 import Navbar from "@/components/navbar/Navbar";
 import HeroSection from "@/components/hero/HeroSection";
 import ToolSection from "@/components/tool/ToolSection";
-import styles from "./page.module.css";
+import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <main className={styles.page}>
-      <div className={styles.glow} aria-hidden="true" />
+    <>
+      <div className="cyber-aurora" aria-hidden="true"></div>
       <Navbar />
-      <HeroSection />
-      <ToolSection />
-    </main>
+      <main className="relative px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto pb-32 pt-32">
+        <section className="text-center mb-32 relative">
+          <HeroSection />
+          <ToolSection />
+        </section>
+      </main>
+      <Footer />
+    </>
   );
 }

@@ -120,23 +120,16 @@ export default function ToolSection() {
   const selectedType = PROMPT_TYPES.find(t => t.key === type) ?? PROMPT_TYPES[0];
 
   return (
-    <section id="tool" className={styles.toolSection}>
-      <div className={styles.toolShell}>
-        <div className={styles.toolTop}>
-          <div>
-            <h3 className={styles.toolTitle}>{t('title')}</h3>
-          </div>
-          <span className={styles.toolBadge}>{t('badge')}</span>
-        </div>
-
-        <div className={styles.toolToolbar}>
-          <button type="button" className={styles.inlineToggle} onClick={() => setShowAdvanced(c => !c)}>
-            {showAdvanced ? t('hideControls') : t('showControls')}
-          </button>
-          <span className={styles.inlineHint}>
-            {t('controlsHint')}
-          </span>
-        </div>
+    <div id="tool">
+      <div className="relative z-10 w-full">
+        <PromptInput
+          type={type} setType={setType}
+          prompt={prompt} setPrompt={setPrompt}
+          loading={loading} onAnalyze={analyze}
+          onLoadExample={() => setPrompt(selectedType.example)}
+          showAdvanced={showAdvanced}
+          onToggleAdvanced={() => setShowAdvanced(c => !c)}
+        />
 
         {showAdvanced && (
           <StrategyControls
@@ -149,13 +142,6 @@ export default function ToolSection() {
         )}
 
         <RecentRunsPanel runs={recentRuns} onLoad={loadRecentRun} />
-
-        <PromptInput
-          type={type} setType={setType}
-          prompt={prompt} setPrompt={setPrompt}
-          loading={loading} onAnalyze={analyze}
-          onLoadExample={() => setPrompt(selectedType.example)}
-        />
 
         {error && <ErrorDisplay error={error} onRetry={analyze} />}
         <div aria-live="polite">{loading && <AnalysisProgress step={step} />}</div>
@@ -180,6 +166,6 @@ export default function ToolSection() {
           </ErrorBoundary>
         )}
       </div>
-    </section>
+    </div>
   );
 }
