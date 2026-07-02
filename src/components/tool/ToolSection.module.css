@@ -53,12 +53,12 @@
 }
 
 .inlineToggle {
-  min-height: 34px;
+  min-height: 32px;
   padding: 0 12px;
   border-radius: 6px;
   border: 1px solid var(--border);
-  background: var(--bg3);
-  color: var(--text-secondary);
+  background: transparent;
+  color: var(--muted);
   font-family: var(--mono);
   font-size: 11px;
   cursor: pointer;
@@ -66,8 +66,9 @@
 }
 
 .inlineToggle:hover {
-  background: var(--border);
-  color: var(--text);
+  background: var(--bg3);
+  color: var(--text-secondary);
+  border-color: var(--accent-border);
 }
 
 .inlineHint {
@@ -87,12 +88,12 @@
   padding: 16px;
   border-radius: 8px;
   border: 1px solid var(--border);
-  background: var(--bg2);
+  background: var(--bg3);
   transition: border-color 0.15s ease;
 }
 
 .controlCard:hover {
-  border-color: var(--accent-border);
+  border-color: var(--border);
 }
 
 .controlCardWide { grid-column: span 2; }
@@ -343,7 +344,6 @@
   margin-top: 16px;
 }
 
-.btnPrimaryButton,
 .btnGhostButton {
   display: inline-flex;
   align-items: center;
@@ -355,26 +355,6 @@
   font-size: 12px;
   text-decoration: none;
   transition: all 0.15s ease;
-}
-
-.btnPrimaryButton {
-  border: 1px solid transparent;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btnPrimaryButton:hover {
-  background: #1d4ed8;
-}
-
-.btnPrimaryButton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.btnGhostButton {
   border: 1px solid var(--border);
   background: transparent;
   color: var(--text-secondary);
@@ -385,6 +365,33 @@
   background: var(--bg3);
   color: var(--text);
   border-color: var(--accent-border);
+}
+
+.btnPrimaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.btnPrimaryButton:hover {
+  background: #1d4ed8;
+}
+
+.btnPrimaryButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .charCount {

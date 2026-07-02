@@ -38,13 +38,13 @@ export default function ToolSection() {
   const [outputFormat, setOutputFormat] = useState('Short answer with bullets');
   const [tone, setTone] = useState('Professional');
   const [language, setLanguage] = useState('English');
-  const [focusAreas, setFocusAreas] = useState<FocusArea[]>(['clarity', 'guardrails', 'structure']);
+  const [focusAreas, setFocusAreas] = useState<FocusArea[]>(['clarity', 'guardrails']);
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<StructuredError | null>(null);
   const [recentRuns, setRecentRuns] = useState<RecentRun[]>([]);
-  const [showAdvanced, setShowAdvanced] = useState(true);
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   useEffect(() => {
     try {
@@ -62,7 +62,8 @@ export default function ToolSection() {
   function toggleFocusArea(area: FocusArea) {
     setFocusAreas(cur => {
       if (cur.includes(area)) return cur.length === 1 ? cur : cur.filter(a => a !== area);
-      return cur.length >= 4 ? [...cur.slice(1), area] : [...cur, area];
+      if (cur.length >= 2) return [cur[1], area];
+      return [...cur, area];
     });
   }
 
