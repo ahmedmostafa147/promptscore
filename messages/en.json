@@ -1,12 +1,15 @@
 {
   "Hero": {
-    "badge": "PromptScore Beta is Live",
-    "title": "Score, diagnose, and fix your",
+    "badge": "Beta",
+    "title": "Optimize your AI",
     "titleHighlight": "prompts",
-    "titleEnd": "before they ship.",
-    "subtitle": "Stop guessing if your LLM prompts are good enough. Get an objective quality score, uncover hidden edge cases, and instantly generate production-ready improvements.",
-    "cta": "Optimize Your Prompt — Free",
-    "ctaSub": "No credit card required. Works with GPT-4, Claude & Gemini."
+    "titleEnd": "before shipping.",
+    "subtitle": "Uncover weak points, score quality, and generate production-ready improvements.",
+    "cta": "Optimize Free",
+    "ctaSub": "Works with GPT, Claude & Gemini.",
+    "dim": "6 quality checks",
+    "controls": "8 strategies",
+    "tests": "3 test cases"
   },
   "Stats": {
     "users": "Users Tried",

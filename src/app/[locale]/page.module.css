@@ -7,16 +7,7 @@
 }
 
 .glow {
-  position: absolute;
-  inset: 40px auto auto 50%;
-  width: 520px;
-  height: 520px;
-  transform: translateX(-50%);
-  background:
-    radial-gradient(circle, var(--accent-border-strong) 0%, var(--accent-soft) 38%, transparent 72%);
-  filter: blur(26px);
-  pointer-events: none;
-  z-index: -1;
+  display: none;
 }
 
 @media (max-width: 640px) {

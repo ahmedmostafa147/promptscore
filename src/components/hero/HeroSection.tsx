@@ -26,11 +26,11 @@ export default function HeroSection() {
       </div>
 
       <div className={styles.trustBadges}>
-        <span>✦ 6 quality dimensions</span>
+        <span>✦ {t('dim')}</span>
         <span className={styles.dot}>·</span>
-        <span>8 strategy controls</span>
+        <span>{t('controls')}</span>
         <span className={styles.dot}>·</span>
-        <span>3 test cases per run</span>
+        <span>{t('tests')}</span>
       </div>
     </section>
   );

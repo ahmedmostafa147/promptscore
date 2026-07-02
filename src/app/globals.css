@@ -1,108 +1,107 @@
 :root {
-  /* ── Core palette (Dark) ── */
-  --bg: #0a0a0f;
-  --bg2: #12121a;
-  --bg3: #1a1a26;
-  --border: #2a2a3a;
-  --text: #e8e8f0;
-  --text-secondary: #b8bad2;
-  --muted: #6b6b80;
+  /* ── Core palette (Dark Mode Default) ── */
+  --bg: #090a0f;
+  --bg2: #12131a;
+  --bg3: #1a1c26;
+  --border: #1e293b;
+  --text: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --muted: #64748b;
 
   /* ── Accent ── */
-  --accent: #7c6af7;
-  --accent-soft: rgba(124, 106, 247, 0.10);
-  --accent-border: rgba(124, 106, 247, 0.22);
-  --accent-border-strong: rgba(124, 106, 247, 0.40);
-  --accent-glow: rgba(124, 106, 247, 0.06);
-  --accent-text: #cbc1ff;
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.08);
+  --accent-border: rgba(59, 130, 246, 0.20);
+  --accent-border-strong: rgba(59, 130, 246, 0.40);
+  --accent-glow: transparent;
+  --accent-text: #60a5fa;
 
-  --accent2: #4adeaa;
-  --accent2-soft: rgba(74, 222, 170, 0.12);
-  --accent2-border: rgba(74, 222, 170, 0.22);
-  --accent2-text: #4adeaa;
+  --accent2: #10b981;
+  --accent2-soft: rgba(16, 185, 129, 0.08);
+  --accent2-border: rgba(16, 185, 129, 0.20);
+  --accent2-text: #34d399;
 
-  --warn: #f59e0b;
-  --danger: #f87171;
+  --warn: #eab308;
+  --danger: #ef4444;
 
   /* ── Glass / Cards ── */
-  --glass-bg: rgba(18, 18, 26, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-hover-border: rgba(255, 255, 255, 0.14);
+  --glass-bg: #12131a;
+  --glass-border: #1e293b;
+  --glass-hover-border: #334155;
   --glass-shadow: none;
-  --glass-inset: rgba(255, 255, 255, 0.05);
-  --glass-subtle: rgba(255, 255, 255, 0.02);
+  --glass-inset: transparent;
+  --glass-subtle: #0f1016;
 
   /* ── Inputs ── */
-  --input-bg: rgba(10, 10, 15, 0.85);
-  --input-border: rgba(255, 255, 255, 0.08);
-  --input-focus-border: rgba(124, 106, 247, 0.60);
-  --input-focus-bg: rgba(18, 18, 26, 0.95);
-  --input-focus-ring: rgba(124, 106, 247, 0.15);
-  --input-shadow: rgba(0, 0, 0, 0.2);
+  --input-bg: #090a0f;
+  --input-border: #1e293b;
+  --input-focus-border: #3b82f6;
+  --input-focus-bg: #12131a;
+  --input-focus-ring: rgba(59, 130, 246, 0.15);
+  --input-shadow: transparent;
 
   /* ── Radial decoration ── */
-  --radial-glow: rgba(124, 106, 247, 0.12);
+  --radial-glow: transparent;
 
   /* ── Fonts ── */
   --mono: 'JetBrains Mono', monospace;
-  --body: 'Manrope', sans-serif;
-  --sans: 'Outfit', sans-serif;
-  --arabic: 'Tajawal', sans-serif;
+  --body: 'Plus Jakarta Sans', sans-serif;
+  --sans: 'Plus Jakarta Sans', sans-serif;
+  --arabic: 'IBM Plex Sans Arabic', sans-serif;
 }
 
 .font-arabic {
   --body: var(--arabic);
   --sans: var(--arabic);
-  --mono: var(--arabic);
 }
 
 .font-english {
-  --body: 'Manrope', sans-serif;
-  --sans: 'Outfit', sans-serif;
+  --body: 'Plus Jakarta Sans', sans-serif;
+  --sans: 'Plus Jakarta Sans', sans-serif;
 }
 
 /* ═══════════════════════════════════════════════
    Light Mode — Premium, airy, and polished
    ═══════════════════════════════════════════════ */
 :root[data-theme='light'] {
-  --bg: #f8f9fc;
+  --bg: #f8fafc;
   --bg2: #ffffff;
-  --bg3: #f1f3f8;
-  --border: #e2e5f0;
+  --bg3: #f1f5f9;
+  --border: #e2e8f0;
   --text: #0f172a;
   --text-secondary: #475569;
   --muted: #94a3b8;
 
-  --accent: #6366f1;
-  --accent-soft: rgba(99, 102, 241, 0.08);
-  --accent-border: rgba(99, 102, 241, 0.18);
-  --accent-border-strong: rgba(99, 102, 241, 0.32);
-  --accent-glow: rgba(99, 102, 241, 0.04);
-  --accent-text: #4f46e5;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --accent-border-strong: #60a5fa;
+  --accent-glow: transparent;
+  --accent-text: #1d4ed8;
 
-  --accent2: #10b981;
-  --accent2-soft: rgba(16, 185, 129, 0.08);
-  --accent2-border: rgba(16, 185, 129, 0.18);
-  --accent2-text: #059669;
+  --accent2: #059669;
+  --accent2-soft: #ecfdf5;
+  --accent2-border: #a7f3d0;
+  --accent2-text: #047857;
 
   --warn: #eab308;
   --danger: #ef4444;
 
-  --glass-bg: rgba(255, 255, 255, 0.82);
-  --glass-border: rgba(15, 23, 42, 0.06);
-  --glass-hover-border: rgba(15, 23, 42, 0.12);
-  --glass-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
-  --glass-inset: rgba(255, 255, 255, 0.60);
-  --glass-subtle: rgba(15, 23, 42, 0.02);
+  --glass-bg: #ffffff;
+  --glass-border: #e2e8f0;
+  --glass-hover-border: #cbd5e1;
+  --glass-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --glass-inset: transparent;
+  --glass-subtle: #f8fafc;
 
   --input-bg: #ffffff;
-  --input-border: rgba(15, 23, 42, 0.08);
-  --input-focus-border: rgba(99, 102, 241, 0.50);
+  --input-border: #cbd5e1;
+  --input-focus-border: #2563eb;
   --input-focus-bg: #ffffff;
-  --input-focus-ring: rgba(99, 102, 241, 0.10);
-  --input-shadow: rgba(15, 23, 42, 0.04);
+  --input-focus-ring: rgba(37, 99, 235, 0.1);
+  --input-shadow: transparent;
 
-  --radial-glow: rgba(99, 102, 241, 0.06);
+  --radial-glow: transparent;
 }
 
 /* ═══════════════════════════════════════════════
@@ -128,15 +127,7 @@ body {
 }
 
 body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--accent-glow) 1px, transparent 1px),
-    linear-gradient(90deg, var(--accent-glow) 1px, transparent 1px);
-  background-size: 32px 32px;
-  pointer-events: none;
-  z-index: 0;
+  display: none;
 }
 
 /* ═══════════════════════════════════════════════

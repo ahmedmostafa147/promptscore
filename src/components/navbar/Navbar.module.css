@@ -3,13 +3,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 14px 18px;
+  padding: 12px 24px;
   margin-bottom: 0;
-  border: 1px solid var(--glass-border);
-  border-radius: 18px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px);
-  box-shadow: var(--glass-shadow);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg2);
   position: sticky;
   top: 18px;
   z-index: 20;
@@ -18,42 +16,43 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   text-decoration: none;
 }
 
 .logoMark {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 32px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
 .logoCore {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 30%, #f6ecff 0%, #a692ff 32%, #6a56ef 68%, #372f7d 100%);
-  box-shadow: 0 0 18px var(--accent-border-strong);
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: transform 0.2s ease;
 }
 
 .logoRing {
   position: absolute;
-  width: 40px;
-  height: 14px;
-  border: 2px solid var(--accent2-text);
-  border-radius: 999px;
-  transform: rotate(-18deg);
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 2px solid var(--accent2);
+  transform: translate(6px, 6px);
+  z-index: 1;
+  pointer-events: none;
 }
 
 .brandText {
   font-family: var(--sans);
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: var(--text);
 }
 
@@ -64,21 +63,22 @@
 .navLinks {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   flex-wrap: wrap;
 }
 
 .navLinks a {
-  color: var(--muted);
+  color: var(--text-secondary);
   text-decoration: none;
   font-size: 12px;
   font-family: var(--mono);
-  letter-spacing: 0.04em;
-  transition: color 0.16s ease;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: color 0.15s ease;
 }
 
 .navLinks a:hover {
-  color: var(--text);
+  color: var(--accent);
 }
 
 .navActions {
@@ -93,51 +93,56 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: 8px;
   border: 1px solid var(--border);
   background: transparent;
-  color: var(--text);
+  color: var(--text-secondary);
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 }
 
 .iconBtn:hover {
   background: var(--bg3);
-  border-color: var(--accent);
+  color: var(--text);
+  border-color: var(--accent-border);
 }
 
 .navCta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
-  padding: 0 18px;
-  border-radius: 999px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
   font-family: var(--mono);
   font-size: 12px;
+  font-weight: 600;
   text-decoration: none;
   border: 1px solid transparent;
-  background: linear-gradient(135deg, var(--accent), #4e91ff);
+  background: var(--accent);
   color: #fff;
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: background 0.15s ease;
 }
 
 .navCta:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 20px var(--accent-border-strong);
+  background: #1d4ed8; /* darker blue */
 }
 
 @media (max-width: 820px) {
   .nav {
     position: static;
     flex-wrap: wrap;
+    padding: 12px 16px;
   }
 
   .navLinks {
     width: 100%;
     justify-content: space-between;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
   }
 }
