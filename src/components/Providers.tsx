@@ -2,7 +2,6 @@
 
 import { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
-import { ThemeProvider } from "@/components/ThemeProvider";
 interface ProvidersProps {
   children: ReactNode;
   locale: string;
@@ -12,9 +11,7 @@ interface ProvidersProps {
 export default function Providers({ children, locale, messages }: ProvidersProps) {
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
-      <ThemeProvider>
-        {children}
-      </ThemeProvider>
+      {children}
     </NextIntlClientProvider>
   );
 }
