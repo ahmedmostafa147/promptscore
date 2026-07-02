@@ -839,6 +839,8 @@
   .typeTab {
     flex: 1 1 calc(33.333% - 6px);
     text-align: center;
+    min-height: 40px;
+    font-size: 12px;
   }
 
   .actions { align-items: stretch; }
@@ -851,4 +853,12 @@
   .stepsWrap { gap: 12px; }
 
   .summaryGrid { grid-template-columns: 1fr; }
+
+  /* Touch targets — 40px min for mobile */
+  .focusChip,
+  .inlineToggle,
+  .copyBtn {
+    min-height: 40px;
+    font-size: 12px;
+  }
 }

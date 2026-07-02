@@ -10,7 +10,9 @@
   background: var(--bg2);
   position: sticky;
   top: 18px;
-  z-index: 20;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .brand {

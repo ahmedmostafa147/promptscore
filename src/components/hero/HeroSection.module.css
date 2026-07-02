@@ -1,5 +1,6 @@
 .hero {
-  padding: 64px 0 48px;
+  padding: 80px 0 48px;
+  scroll-margin-top: 100px;
   text-align: center;
   display: flex;
   flex-direction: column;

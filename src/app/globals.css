@@ -55,6 +55,15 @@
   --sans: var(--arabic);
 }
 
+/* Arabic script needs slightly larger minimum sizes for legibility */
+.font-arabic button,
+.font-arabic label,
+.font-arabic select,
+.font-arabic input::placeholder,
+.font-arabic textarea::placeholder {
+  font-size: max(12px, inherit);
+}
+
 .font-english {
   --body: 'Plus Jakarta Sans', sans-serif;
   --sans: 'Plus Jakarta Sans', sans-serif;
@@ -70,7 +79,7 @@
   --border: #e2e8f0;
   --text: #0f172a;
   --text-secondary: #475569;
-  --muted: #94a3b8;
+  --muted: #64748b;
 
   --accent: #2563eb;
   --accent-soft: #eff6ff;
