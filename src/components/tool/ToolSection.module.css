@@ -217,8 +217,8 @@
 /* Prompt Input */
 .promptBox {
   margin-top: 18px;
-  background: var(--bg3);
-  border: 1px solid var(--border);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
   border-radius: 12px;
   overflow: hidden;
   transition: border-color 0.15s ease;
@@ -235,8 +235,8 @@
   gap: 16px;
   flex-wrap: wrap;
   padding: 12px 16px;
-  background: var(--bg2);
-  border-bottom: 1px solid var(--border);
+  background: transparent;
+  border-bottom: 1px solid var(--accent-border);
 }
 
 .promptFile {
