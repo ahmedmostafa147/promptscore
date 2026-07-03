@@ -9,12 +9,11 @@ interface PromptInputProps {
   loading: boolean;
   onAnalyze: () => void;
   onLoadExample: () => void;
-  onToggleAdvanced?: () => void;
-  showAdvanced?: boolean;
+  onToggleHistory?: () => void;
 }
 
 export default function PromptInput({
-  prompt, setPrompt, loading, onAnalyze, onToggleAdvanced, showAdvanced
+  prompt, setPrompt, loading, onAnalyze, onToggleHistory
 }: PromptInputProps) {
   const t = useTranslations('Tool');
 
@@ -44,18 +43,10 @@ export default function PromptInput({
             <div className="flex gap-3">
               <button 
                 type="button"
-                onClick={onToggleAdvanced}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors font-label-code text-label-code ${showAdvanced ? 'bg-primary/20 text-primary' : 'bg-surface-container-high text-on-surface-variant hover:text-primary'}`}
+                onClick={onToggleHistory}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-outline/30 hover:border-black hover:bg-black/5 text-on-surface-variant font-label-code text-label-code transition-all"
               >
-                <span className="material-symbols-outlined text-[18px]">settings_ethernet</span>
-                نمط المعالج
-              </button>
-              
-              <button 
-                type="button"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label-code text-label-code hover:text-primary transition-colors"
-              >
-                <span className="material-symbols-outlined text-[18px]">history</span>
+                <span className="material-symbols-outlined text-[18px]">restore</span>
                 السجل
               </button>
             </div>

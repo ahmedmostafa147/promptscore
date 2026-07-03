@@ -10,7 +10,6 @@ import {
 } from './tool-types';
 import { StructuredError, classifyError } from './error-types';
 
-import StrategyControls from './StrategyControls';
 import PromptInput from './PromptInput';
 import RecentRunsPanel from './RecentRuns';
 import AnalysisProgress from './AnalysisProgress';
@@ -44,7 +43,6 @@ export default function ToolSection() {
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<StructuredError | null>(null);
   const [recentRuns, setRecentRuns] = useState<RecentRun[]>([]);
-  const [showAdvanced, setShowAdvanced] = useState(false);
 
   useEffect(() => {
     try {
@@ -73,7 +71,7 @@ export default function ToolSection() {
     setAudience(run.audience); setConstraints(run.constraints);
     setOutputFormat(run.outputFormat); setTone(run.tone);
     setLanguage(run.language); setFocusAreas(run.focusAreas as FocusArea[]);
-    setResult(null); setError(null); setShowAdvanced(true);
+    setResult(null); setError(null);
   }
 
   async function analyze() {
@@ -127,19 +125,8 @@ export default function ToolSection() {
           prompt={prompt} setPrompt={setPrompt}
           loading={loading} onAnalyze={analyze}
           onLoadExample={() => setPrompt(selectedType.example)}
-          showAdvanced={showAdvanced}
-          onToggleAdvanced={() => setShowAdvanced(c => !c)}
+          onToggleHistory={() => document.getElementById('recent-runs')?.scrollIntoView({ behavior: 'smooth' })}
         />
-
-        {showAdvanced && (
-          <StrategyControls
-            useCase={useCase} setUseCase={setUseCase}
-            targetModel={targetModel} setTargetModel={setTargetModel}
-            objective={objective} setObjective={setObjective}
-            constraints={constraints} setConstraints={setConstraints}
-            focusAreas={focusAreas} toggleFocusArea={toggleFocusArea}
-          />
-        )}
 
         <RecentRunsPanel runs={recentRuns} onLoad={loadRecentRun} />
 

@@ -13,7 +13,7 @@ export default function RecentRuns({ runs, onLoad }: RecentRunsProps) {
   if (!runs.length) return null;
 
   return (
-    <div className={styles.recentPanel}>
+    <div id="recent-runs" className={styles.recentPanel}>
       <div className={styles.recentHeader}>
         <span className={styles.subSectionLabel}>{t('recentRunsTitle')}</span>
         <span className={styles.recentHint}>{t('recentRunsHint')}</span>
