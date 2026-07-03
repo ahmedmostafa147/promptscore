@@ -31,7 +31,7 @@ export default function ResultsSummary({ result, useCase, targetModel, tone, lan
         <div className={styles.summaryCard}>
           <span className={styles.summaryLabel}>{t('resultsSummary.strategyFit')}</span>
           <strong className={styles.summaryValue}>{t(`useCases.${useCase}`)}</strong>
-          <p>{targetModel} · {tone} · {language}</p>
+          <p>{tone} · {language}</p>
         </div>
       </div>
 

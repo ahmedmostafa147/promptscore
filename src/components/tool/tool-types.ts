@@ -113,6 +113,7 @@ export interface RecentRun {
   focusAreas: string[];
   verdict: string;
   delta: number;
+  result?: Result;
 }
 
 export function scoreColor(score: number) {

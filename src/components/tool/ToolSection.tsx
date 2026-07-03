@@ -71,7 +71,14 @@ export default function ToolSection() {
     setAudience(run.audience); setConstraints(run.constraints);
     setOutputFormat(run.outputFormat); setTone(run.tone);
     setLanguage(run.language); setFocusAreas(run.focusAreas as FocusArea[]);
-    setResult(null); setError(null);
+    setResult(run.result || null);
+    setError(null);
+
+    if (run.result) {
+      setTimeout(() => {
+        document.getElementById('analysis-results')?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    }
   }
 
   async function analyze() {
@@ -110,6 +117,7 @@ export default function ToolSection() {
         prompt, type, useCase, targetModel, objective, audience,
         constraints, outputFormat, tone, language, focusAreas,
         verdict: data.insights.verdict, delta: data.delta,
+        result: data,
       };
       persistRuns([nextRun, ...recentRuns.filter(r => r.prompt !== nextRun.prompt)].slice(0, 6));
     } catch (err: unknown) {

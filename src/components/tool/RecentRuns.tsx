@@ -46,7 +46,6 @@ export default function RecentRuns({ runs, onLoad, onDelete, onClearAll }: Recen
                       {run.type === 'image' ? 'image' : run.type === 'video' ? 'videocam' : 'description'}
                     </span>
                   </span>
-                  <span className={styles.recentModelTag}>{run.targetModel}</span>
                   
                   <span className={`${styles.deltaBadge} ${isPositive ? styles.deltaPositive : styles.deltaNeutral}`}>
                     {isPositive ? '+' : ''}{run.delta.toFixed(1)}

@@ -29,7 +29,6 @@ export default function OptimizedPrompt({ result, useCase, targetModel, tone, la
       '',
       `- ${t2('promptType')}: ${t(`types.${result.context.type}.label`)}`,
       `- ${t2('useCase')}: ${t(`useCases.${useCase}`)}`,
-      `- ${t2('targetModel')}: ${targetModel}`,
       `- ${t2('tone')}: ${tone}`,
       `- ${t2('language')}: ${language}`,
       `- ${t2('verdict')}: ${result.insights.verdict}`,

@@ -18,7 +18,7 @@ export default function PromptInput({
   const t = useTranslations('Tool');
 
   return (
-    <div className="relative max-w-3xl mx-auto mt-16 mb-16 group">
+    <div className="relative max-w-3xl mx-auto mt-8 mb-16 group">
       <div className="absolute inset-0 bg-primary/5 blur-3xl rounded-3xl group-hover:bg-primary/10 transition-all duration-700"></div>
       
       <div className="glass-card rounded-[2rem] p-1 md:p-1 overflow-hidden relative">
