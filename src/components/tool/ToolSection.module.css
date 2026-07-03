@@ -1070,3 +1070,199 @@
     font-size: 12px;
   }
 }
+
+/* Dashboard Tabs */
+.dashboard {
+  margin-top: 32px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 24px;
+  text-align: start;
+}
+
+.tabsHeader {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none; /* Hide scrollbars */
+}
+
+.tabsHeader::-webkit-scrollbar {
+  display: none;
+}
+
+.tabBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tabBtn:hover {
+  background: var(--bg3);
+  color: var(--text);
+}
+
+.activeTab {
+  background: var(--text);
+  color: var(--bg) !important;
+}
+
+.tabContent {
+  animation: fadeIn 0.2s ease-out;
+}
+
+/* Side-by-Side Prompt Comparison */
+.comparisonGrid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (min-width: 1024px) {
+  .comparisonGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.comparisonCard {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.comparisonCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.comparisonScoreTag {
+  margin-inline-start: auto; /* push to left in RTL */
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--text-secondary);
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.comparisonScoreTagOptimized {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.comparisonCardBody {
+  padding: 16px;
+  flex: 1;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.comparisonText {
+  font-family: var(--font-ibm);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text-secondary);
+}
+
+.comparisonCardOptimized {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Update Improved Panel (for Optimized Prompt inside Tab) */
+.improvedPanel {
+  border: 1px solid var(--text);
+  border-radius: 16px;
+  background: var(--bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.improvedHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+}
+
+.improvedTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.improvedBody {
+  padding: 16px;
+  flex: 1;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.improvedText {
+  font-family: var(--font-ibm);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+}
+
+.copyActions {
+  display: flex;
+  gap: 8px;
+}
+
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.copyBtn:hover {
+  background: var(--bg3);
+  border-color: var(--text);
+}

@@ -13,13 +13,7 @@ import { StructuredError, classifyError } from './error-types';
 import PromptInput from './PromptInput';
 import RecentRunsPanel from './RecentRuns';
 import AnalysisProgress from './AnalysisProgress';
-import ResultsSummary from './ResultsSummary';
-import ScoreComparison from './ScoreComparison';
-import OptimizedPrompt from './OptimizedPrompt';
-import InsightsGrid from './InsightsGrid';
-import BlueprintGrid from './BlueprintGrid';
-import TestCasesGrid from './TestCasesGrid';
-import IssuesStrengths from './IssuesStrengths';
+import AnalysisDashboard from './AnalysisDashboard';
 import ErrorDisplay from './ErrorDisplay';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
@@ -164,20 +158,11 @@ export default function ToolSection() {
 
         {result && (
           <ErrorBoundary>
-          <div id="analysis-results" className={styles.results} aria-live="polite">
-            <ResultsSummary
+          <div id="analysis-results" aria-live="polite">
+            <AnalysisDashboard
               result={result} useCase={useCase}
               targetModel={targetModel} tone={tone} language={language}
             />
-            <ScoreComparison original={result.original} optimized={result.optimized} />
-            <OptimizedPrompt
-              result={result} useCase={useCase}
-              targetModel={targetModel} tone={tone} language={language}
-            />
-            <InsightsGrid insights={result.insights} />
-            <BlueprintGrid items={result.insights.promptBlueprint} />
-            <TestCasesGrid items={result.insights.testCases} />
-            <IssuesStrengths data={result.original} />
           </div>
           </ErrorBoundary>
         )}

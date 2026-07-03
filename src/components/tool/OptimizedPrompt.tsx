@@ -56,23 +56,28 @@ export default function OptimizedPrompt({ result, useCase, targetModel, tone, la
   }
 
   return (
-    <div className={styles.rewriteWrap}>
-      <div className={styles.subSectionLabel}>{t2('title')}</div>
-      <div className={styles.improvedPanel}>
-        <div className={styles.improvedHeader}>
+    <div className={styles.improvedPanel}>
+      <div className={styles.improvedHeader}>
+        <div className="flex items-center gap-2">
+          <span className="material-symbols-outlined text-[16px] text-success">auto_awesome</span>
           <span className={styles.improvedTitle}>{t2('rewrittenOutput')}</span>
-          <div className={styles.copyActions}>
-            <button className={styles.copyBtn} onClick={copyPrompt} aria-label={copied ? t2('copiedPrompt') : t2('copyPrompt')}>
-              {copied ? t2('copiedPrompt') : t2('copyPrompt')}
-            </button>
-            <button className={styles.copyBtn} onClick={copyReport} aria-label={reportCopied ? t2('copiedReport') : t2('copyReport')}>
-              {reportCopied ? t2('copiedReport') : t2('copyReport')}
-            </button>
-          </div>
+          <span className={styles.comparisonScoreTagOptimized}>
+            {result.optimized.overall.toFixed(1)}/10
+          </span>
         </div>
-        <div className={styles.improvedBody}>
-          <pre className={styles.improvedText} dir="auto">{result.optimized.prompt}</pre>
+        <div className={styles.copyActions}>
+          <button type="button" className={styles.copyBtn} onClick={copyPrompt} aria-label={copied ? t2('copiedPrompt') : t2('copyPrompt')}>
+            <span className="material-symbols-outlined text-[14px]">content_copy</span>
+            <span>{copied ? t2('copiedPrompt') : t2('copyPrompt')}</span>
+          </button>
+          <button type="button" className={styles.copyBtn} onClick={copyReport} aria-label={reportCopied ? t2('copiedReport') : t2('copyReport')}>
+            <span className="material-symbols-outlined text-[14px]">assignment</span>
+            <span>{reportCopied ? t2('copiedReport') : t2('copyReport')}</span>
+          </button>
         </div>
+      </div>
+      <div className={styles.improvedBody}>
+        <pre className={styles.improvedText} dir="auto">{result.optimized.prompt}</pre>
       </div>
     </div>
   );
