@@ -37,11 +37,11 @@
   --spacing-margin-mobile: 20px;
 
   --font-label-code: 'JetBrains Mono', monospace;
-  --font-body-sm: 'Hanken Grotesk', 'IBM Plex Sans Arabic', sans-serif;
-  --font-display-lg-mobile: 'Geist', 'IBM Plex Sans Arabic', sans-serif;
-  --font-display-lg: 'Geist', 'IBM Plex Sans Arabic', sans-serif;
-  --font-headline-md: 'Geist', 'IBM Plex Sans Arabic', sans-serif;
-  --font-body-base: 'Hanken Grotesk', 'IBM Plex Sans Arabic', sans-serif;
+  --font-body-sm: 'Hanken Grotesk', 'Aref Ruqaa', sans-serif;
+  --font-display-lg-mobile: 'Geist', 'Aref Ruqaa', sans-serif;
+  --font-display-lg: 'Geist', 'Aref Ruqaa', sans-serif;
+  --font-headline-md: 'Geist', 'Aref Ruqaa', sans-serif;
+  --font-body-base: 'Hanken Grotesk', 'Aref Ruqaa', sans-serif;
 
   --text-label-code: 12px;
   --text-label-code--line-height: 1.0;
@@ -131,8 +131,8 @@
   --accent-border: rgba(0, 0, 0, 0.1);
   --accent-text: #000000;
   --accent2: #111827;
-  --sans: 'Geist', 'IBM Plex Sans Arabic', sans-serif;
-  --body: 'Hanken Grotesk', 'IBM Plex Sans Arabic', sans-serif;
+  --sans: 'Geist', 'Aref Ruqaa', sans-serif;
+  --body: 'Hanken Grotesk', 'Aref Ruqaa', sans-serif;
   --mono: 'JetBrains Mono', monospace;
 }
 
