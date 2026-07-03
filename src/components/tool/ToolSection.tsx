@@ -43,6 +43,7 @@ export default function ToolSection() {
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<StructuredError | null>(null);
   const [recentRuns, setRecentRuns] = useState<RecentRun[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
 
   useEffect(() => {
     try {
@@ -146,10 +147,17 @@ export default function ToolSection() {
           prompt={prompt} setPrompt={setPrompt}
           loading={loading} onAnalyze={analyze}
           onLoadExample={() => setPrompt(selectedType.example)}
-          onToggleHistory={() => document.getElementById('recent-runs')?.scrollIntoView({ behavior: 'smooth' })}
+          onToggleHistory={() => setShowHistory(true)}
         />
 
-        <RecentRunsPanel runs={recentRuns} onLoad={loadRecentRun} onDelete={deleteRun} onClearAll={clearAllRuns} />
+        <RecentRunsPanel 
+          runs={recentRuns} 
+          onLoad={loadRecentRun} 
+          onDelete={deleteRun} 
+          onClearAll={clearAllRuns} 
+          isOpen={showHistory} 
+          onClose={() => setShowHistory(false)} 
+        />
 
         {error && <ErrorDisplay error={error} onRetry={analyze} />}
         <div aria-live="polite">{loading && <AnalysisProgress step={step} />}</div>
