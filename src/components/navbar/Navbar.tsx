@@ -1,10 +1,8 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import styles from './Navbar.module.css';
 
 export default function Navbar() {
-  const t = useTranslations('Navbar');
 
   return (
     <header className={styles.nav}>
@@ -17,16 +15,6 @@ export default function Navbar() {
           Prompt<span>Score</span>
         </span>
       </a>
-
-      <nav className={styles.navLinks} aria-label="Main navigation">
-        <a href="#tool">{t('product')}</a>
-      </nav>
-
-      <div className={styles.navActions}>
-        <a href="#tool" className={styles.navCta}>
-          {t('getStarted')} &larr;
-        </a>
-      </div>
     </header>
   );
 }
