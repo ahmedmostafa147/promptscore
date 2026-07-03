@@ -32,7 +32,7 @@ export default function PromptInput({
           </div>
           
           <textarea
-            className="w-full bg-transparent border-none focus:ring-0 text-on-surface font-body-base text-lg md:text-xl resize-none min-h-[180px] placeholder:text-on-surface-variant/30 text-start"
+            className="w-full bg-transparent border-none focus:ring-0 text-on-surface font-body-base text-lg md:text-xl resize-none min-h-[180px] placeholder:text-on-surface-variant/30 text-start pt-4 px-2"
             dir={prompt ? 'auto' : 'rtl'}
             placeholder={t('types.text.placeholder')}
             value={prompt}
