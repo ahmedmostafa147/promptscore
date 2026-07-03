@@ -22,16 +22,6 @@ export default function PromptInput({
     <div className="relative max-w-3xl mx-auto mt-16 mb-16 group">
       <div className="absolute inset-0 bg-primary/5 blur-3xl rounded-3xl group-hover:bg-primary/10 transition-all duration-700"></div>
       
-      {/* Floating Micro-labels */}
-      <div className="absolute -top-4 -right-4 md:-right-8 bg-surface-container-high border border-primary/20 px-4 py-2 rounded-full flex items-center gap-2 float-animation z-10">
-        <span className="material-symbols-outlined text-primary text-sm">auto_awesome</span>
-        <span className="font-label-code text-label-code text-primary">تحسين تلقائي v2.0</span>
-      </div>
-      <div className="absolute -bottom-6 -left-4 md:-left-8 bg-surface-container-high border border-primary/20 px-4 py-2 rounded-full flex items-center gap-2 float-animation z-10" style={{ animationDelay: '1.5s' }}>
-        <span className="material-symbols-outlined text-secondary text-sm">verified_user</span>
-        <span className="font-label-code text-label-code text-secondary">دقة 99.8%</span>
-      </div>
-      
       <div className="glass-card rounded-[2rem] p-1 md:p-1 overflow-hidden relative">
         <div className="bg-surface-container-lowest/60 rounded-[1.8rem] p-6 md:p-8">
           <div className="flex items-center justify-between mb-6">
@@ -40,9 +30,6 @@ export default function PromptInput({
               <div className="w-3 h-3 rounded-full bg-secondary/50"></div>
               <div className="w-3 h-3 rounded-full bg-primary/50"></div>
             </div>
-            <span className="font-label-code text-label-code text-on-surface-variant opacity-50 uppercase tracking-widest">
-              PROMPT_LAB_2026
-            </span>
           </div>
           
           <textarea
