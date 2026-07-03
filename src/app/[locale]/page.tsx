@@ -8,7 +8,7 @@ export default function Home() {
     <>
       <div className="cyber-aurora" aria-hidden="true"></div>
       <Navbar />
-      <main className="relative px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto pb-32 pt-12">
+      <main className="relative px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto pb-32 pt-4">
         <section className="text-center mb-32 relative">
           <HeroSection />
           <ToolSection />

@@ -1,18 +1,27 @@
-.nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 16px;
-  margin: 18px auto 0;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg2);
+.navHeader {
+  width: 100%;
   position: sticky;
-  top: 18px;
+  top: 0;
   z-index: 100;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  width: fit-content;
+  background: rgba(255, 255, 255, 0.8);
+  border-bottom: 1px solid var(--border);
+}
+
+.navContainer {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; /* Aligns to right in RTL, left in LTR */
+}
+
+@media (min-width: 768px) {
+  .navContainer {
+    padding: 16px 40px;
+  }
 }
 
 .brand {
