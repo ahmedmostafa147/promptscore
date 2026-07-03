@@ -27,7 +27,8 @@ ANTI-PATTERNS TO AVOID:
 OUTPUT RULES:
 - Return ONLY the improved prompt text
 - No markdown formatting, no headers, no explanations, no commentary
-- The output must be a ready-to-paste prompt`;
+- The output must be a ready-to-paste prompt
+- STRICT LANGUAGE RULE: The rewritten prompt MUST be written in the exact same language as the ORIGINAL PROMPT (e.g., if the original prompt is in Arabic, rewrite it in Arabic. If English, rewrite in English).`;
 }
 
 export function getRewriterUserPrompt(

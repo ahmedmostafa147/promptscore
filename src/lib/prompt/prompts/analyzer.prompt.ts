@@ -64,7 +64,8 @@ STRICT RULES:
 - The "overall" field MUST equal the arithmetic mean of all 6 scores, rounded to 1 decimal
 - Provide exactly 3 issues: specific, actionable, referencing exact prompt weaknesses
 - Provide exactly 3 strengths: specific, referencing exact prompt qualities
-- Never inflate scores. Honesty over kindness.`;
+- Never inflate scores. Honesty over kindness.
+- STRICT LANGUAGE RULE: All text descriptions (issues, strengths) MUST be written in the exact same language as the input prompt (e.g., if the prompt is in Arabic, write issues and strengths in Arabic. If English, write in English).`;
 }
 
 export function getAnalyzerUserPrompt(

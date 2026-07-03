@@ -20,7 +20,8 @@ RULES:
     5.0 to 7.9 → "Strong draft"
     8.0 and above → "Production-ready"
 - Summary must mention the specific improvements made and the score delta
-- All arrays must have exactly the number of items specified in the schema`;
+- All arrays must have exactly the number of items specified in the schema
+- STRICT LANGUAGE RULE: All output text fields (verdict, summary, recommendations, usageNotes, idealFor, watchOutFor, blueprint sections, testCases inputs/expected) MUST be written in the exact same language as the input prompt (e.g., if the prompt is in Arabic, write all of these fields in Arabic. If English, write in English).`;
 }
 
 export function getInsightsUserPrompt(

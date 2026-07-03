@@ -98,7 +98,11 @@ export default function ToolSection() {
       const data = await res.json();
       if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong'), { status: res.status });
 
-      setStep(4); setResult(data);
+      setStep(4);
+      setResult(data);
+      setTimeout(() => {
+        document.getElementById('analysis-results')?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
 
       const nextRun: RecentRun = {
         id: `${Date.now()}`,
@@ -135,7 +139,7 @@ export default function ToolSection() {
 
         {result && (
           <ErrorBoundary>
-          <div className={styles.results} aria-live="polite">
+          <div id="analysis-results" className={styles.results} aria-live="polite">
             <ResultsSummary
               result={result} useCase={useCase}
               targetModel={targetModel} tone={tone} language={language}
