@@ -203,7 +203,7 @@
 }
 
 .recentItem {
-  text-align: left;
+  text-align: start;
   padding: 12px;
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -278,7 +278,7 @@
 }
 
 .fileName {
-  margin-left: 8px;
+  margin-inline-start: 8px;
   font-size: 11px;
   color: var(--muted);
 }
@@ -420,7 +420,7 @@
 }
 
 .charCount {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--muted);
   font-size: 11px;
 }
@@ -534,7 +534,7 @@
   animation: loadingDots 1.5s steps(4, end) infinite;
   display: inline-block;
   width: 16px;
-  text-align: left;
+  text-align: start;
 }
 
 @keyframes pulseGlow {
@@ -808,7 +808,7 @@
 .insightList {
   display: grid;
   gap: 10px;
-  padding-left: 18px;
+  padding-inline-start: 18px;
   color: var(--text-secondary);
   line-height: 1.7;
   font-size: 13px;
@@ -927,7 +927,7 @@
   }
 
   .charCount {
-    margin-left: 0;
+    margin-inline-start: 0;
     width: 100%;
   }
 

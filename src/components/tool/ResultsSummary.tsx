@@ -18,8 +18,8 @@ export default function ResultsSummary({ result, useCase, targetModel, tone, lan
       <div className={styles.summaryGrid}>
         <div className={styles.summaryCard}>
           <span className={styles.summaryLabel}>{t('resultsSummary.verdict')}</span>
-          <strong className={styles.summaryValue}>{result.insights.verdict}</strong>
-          <p>{result.insights.summary}</p>
+          <strong className={styles.summaryValue} dir="auto">{result.insights.verdict}</strong>
+          <p dir="auto">{result.insights.summary}</p>
         </div>
         <div className={styles.summaryCard}>
           <span className={styles.summaryLabel}>{t('resultsSummary.scoreDelta')}</span>

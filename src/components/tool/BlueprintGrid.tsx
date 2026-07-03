@@ -14,7 +14,7 @@ export default function BlueprintGrid({ items }: BlueprintGridProps) {
       <div className={styles.subSectionLabel}>{t('title')}</div>
       <div className={styles.blueprintGrid}>
         {items.map(item => (
-          <article key={item.section} className={styles.blueprintCard}>
+          <article key={item.section} className={styles.blueprintCard} dir="auto">
             <h4>{item.section}</h4>
             <p>{item.purpose}</p>
           </article>

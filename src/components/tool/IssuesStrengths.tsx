@@ -19,7 +19,7 @@ export default function IssuesStrengths({ data }: IssuesStrengthsProps) {
           <div className={styles.tags}>
             {data.issues.map((issue, i) => (
               <span key={`${issue}-${i}`} className={`${styles.tag} ${styles.tagIssue}`}>
-                {t('issue')}: {issue}
+                {t('issue')}: <span dir="auto">{issue}</span>
               </span>
             ))}
           </div>
@@ -33,7 +33,7 @@ export default function IssuesStrengths({ data }: IssuesStrengthsProps) {
           <div className={styles.tags}>
             {data.strengths.map((s, i) => (
               <span key={`${s}-${i}`} className={`${styles.tag} ${styles.tagOk}`}>
-                {t('strength')}: {s}
+                {t('strength')}: <span dir="auto">{s}</span>
               </span>
             ))}
           </div>

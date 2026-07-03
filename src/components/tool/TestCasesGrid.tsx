@@ -14,7 +14,7 @@ export default function TestCasesGrid({ items }: TestCasesGridProps) {
       <div className={styles.subSectionLabel}>{t('title')}</div>
       <div className={styles.testGrid}>
         {items.map(item => (
-          <article key={item.title} className={styles.testCard}>
+          <article key={item.title} className={styles.testCard} dir="auto">
             <h4>{item.title}</h4>
             <p><strong>{t('input')}:</strong> {item.input}</p>
             <p><strong>{t('expectedBehavior')}:</strong> {item.expectedBehavior}</p>

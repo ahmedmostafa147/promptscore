@@ -72,7 +72,7 @@ export default function OptimizedPrompt({ result, useCase, targetModel, tone, la
           </div>
         </div>
         <div className={styles.improvedBody}>
-          <pre className={styles.improvedText}>{result.optimized.prompt}</pre>
+          <pre className={styles.improvedText} dir="auto">{result.optimized.prompt}</pre>
         </div>
       </div>
     </div>
