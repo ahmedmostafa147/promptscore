@@ -119,6 +119,15 @@ export default function ToolSection() {
     } finally { setLoading(false); }
   }
 
+  const deleteRun = useCallback((id: string) => {
+    const updated = recentRuns.filter(r => r.id !== id);
+    persistRuns(updated);
+  }, [recentRuns, persistRuns]);
+
+  const clearAllRuns = useCallback(() => {
+    persistRuns([]);
+  }, [persistRuns]);
+
   const selectedType = PROMPT_TYPES.find(t => t.key === type) ?? PROMPT_TYPES[0];
 
   return (
@@ -132,7 +141,7 @@ export default function ToolSection() {
           onToggleHistory={() => document.getElementById('recent-runs')?.scrollIntoView({ behavior: 'smooth' })}
         />
 
-        <RecentRunsPanel runs={recentRuns} onLoad={loadRecentRun} />
+        <RecentRunsPanel runs={recentRuns} onLoad={loadRecentRun} onDelete={deleteRun} onClearAll={clearAllRuns} />
 
         {error && <ErrorDisplay error={error} onRetry={analyze} />}
         <div aria-live="polite">{loading && <AnalysisProgress step={step} />}</div>

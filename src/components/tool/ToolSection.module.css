@@ -176,11 +176,12 @@
 
 /* Recent Runs */
 .recentPanel {
-  margin-bottom: 18px;
-  padding: 16px;
-  border-radius: 8px;
+  margin-top: 24px;
+  margin-bottom: 24px;
+  padding: 24px;
+  border-radius: 20px;
   border: 1px solid var(--border);
-  background: var(--bg3);
+  background: var(--bg2); /* White container */
 }
 
 .recentHeader {
@@ -188,48 +189,144 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 20px;
 }
 
 .recentHint {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .recentList {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 16px;
 }
 
-.recentItem {
+@media (min-width: 768px) {
+  .recentList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .recentList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.recentCardWrapper {
+  position: relative;
+  display: flex;
+}
+
+.recentCard {
+  width: 100%;
   text-align: start;
-  padding: 12px;
-  border-radius: 6px;
+  padding: 16px;
+  border-radius: 14px;
   border: 1px solid var(--border);
-  background: var(--bg2);
+  background: var(--bg); /* pure white card background */
   cursor: pointer;
   color: var(--text);
-  transition: all 0.15s ease;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.01);
 }
 
-.recentItem:hover {
-  border-color: var(--accent-border);
+.recentCard:hover {
+  border-color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+  transform: translateY(-2px);
+}
+
+.recentCardTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recentTypeIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
   background: var(--bg3);
+  color: var(--text-secondary);
 }
 
-.recentItem strong,
-.recentItem span {
-  display: block;
-}
-.recentItem strong {
-  margin-bottom: 6px;
-  font-size: 13px;
-}
-.recentItem span {
-  color: var(--muted);
+.recentModelTag {
   font-size: 11px;
-  line-height: 1.6;
+  color: var(--text-secondary);
+  font-weight: 500;
+  background: var(--bg3);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.deltaBadge {
+  margin-inline-start: auto; /* Push to the left in RTL, right in LTR */
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.deltaPositive {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981; /* Emerald green */
+}
+
+.deltaNeutral {
+  background: var(--bg3);
+  color: var(--muted);
+}
+
+.recentCardTitle {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recentCardScores {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.recentDeleteBtn {
+  position: absolute;
+  top: 8px;
+  left: 8px; /* Position in top-left in RTL */
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.2s ease;
+}
+
+.recentCardWrapper:hover .recentDeleteBtn {
+  opacity: 1;
+}
+
+.recentDeleteBtn:hover {
+  background: #fee2e2;
+  color: #ef4444;
+  border-color: #fca5a5;
 }
 
 /* Prompt Input */
