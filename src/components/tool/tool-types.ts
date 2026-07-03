@@ -8,9 +8,9 @@ export const PROMPT_TYPES = [
     fileName: 'system_prompt.txt',
     helper: 'Chatbots, agents, and LLM workflows',
     example:
-      "You are a customer support agent. Help users with their questions. Be nice and professional. Don't answer questions that are not related to our product. Our product is a project management tool.",
+      'Write a long article about technology and artificial intelligence and how it changes the world.',
     placeholder:
-      'Paste your text prompt here...\n\nExample:\nYou are a helpful assistant. Answer questions accurately and ask clarifying questions when the request is ambiguous.',
+      'Paste your text prompt here...\n\nExample:\nWrite a welcome email for new customers.',
   },
   {
     key: 'image' as const,
@@ -18,9 +18,9 @@ export const PROMPT_TYPES = [
     fileName: 'image_prompt.txt',
     helper: 'Midjourney, Flux, and image generation tools',
     example:
-      'Create a cinematic product shot of a matte black smartwatch on a reflective stone surface at sunrise, with warm rim lighting, soft fog, shallow depth of field, ultra-detailed textures, and premium editorial style.',
+      'Draw a beautiful landscape with mountains and a river at sunset.',
     placeholder:
-      'Paste your image prompt here...\n\nExample:\nA cinematic portrait of a founder in a modern workspace, dramatic side lighting, 85mm lens, shallow depth of field, realistic skin texture, muted earth-tone palette.',
+      'Paste your image prompt here...\n\nExample:\nA modern living room with large windows at sunrise.',
   },
   {
     key: 'video' as const,
@@ -28,9 +28,9 @@ export const PROMPT_TYPES = [
     fileName: 'video_prompt.txt',
     helper: 'Runway, Veo, and cinematic scene prompts',
     example:
-      'Generate a 12-second tracking shot of a futuristic train entering a neon-lit desert station at night, with drifting dust, dynamic reflections, realistic motion blur, and a slow dramatic camera push.',
+      'Make a video of a sports car driving fast on a mountain highway.',
     placeholder:
-      'Paste your video prompt here...\n\nExample:\nAn 8-second cinematic drone shot that rises above ocean cliffs at golden hour, revealing a glass house, smooth camera motion, realistic waves, and natural film color grading.',
+      'Paste your video prompt here...\n\nExample:\nWaves crashing on a sandy beach in broad daylight.',
   },
 ];
 
