@@ -1,0 +1,73 @@
+.hero {
+  max-width: var(--container-measure);
+  margin-inline: auto;
+  padding-block: 4rem 3rem;
+  text-align: center;
+}
+
+@media (max-width: 48rem) {
+  .hero {
+    padding-block: 2.5rem 2rem;
+  }
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-block-end: 1.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-mark);
+  letter-spacing: var(--text-mark--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+
+/* Aref Ruqaa appears here and nowhere else: display scale only. */
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 8vw, 4.75rem);
+  font-weight: 700;
+  /* Ruqʿah forms carry tall ascenders and low descenders; they collide below 1.5. */
+  line-height: 1.5;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.titleAccent {
+  color: var(--color-accent);
+}
+
+.subtitle {
+  max-width: 34rem;
+  margin: 1.25rem auto 0;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--color-ink-muted);
+}
+
+/*
+ * The rubric rail. These are the six dimensions every prompt is graded on,
+ * so the hero states the measure rather than describing the product.
+ */
+.rubric {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 0;
+  margin-block-start: 2.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--color-rule);
+}
+
+.rubricItem {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-mark);
+  letter-spacing: 0.04em;
+  color: var(--color-ink-faint);
+}
+
+.rubricItem + .rubricItem {
+  border-inline-start: 1px solid var(--color-rule);
+}

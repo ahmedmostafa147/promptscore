@@ -29,12 +29,12 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.hasError) return this.props.children;
 
     return (
-      <div className="glass-card rounded-2xl p-6 text-center flex flex-col items-center gap-4">
-        <p className="text-on-surface">{this.props.title}</p>
+      <div className="sheet flex flex-col items-center gap-4 p-6 text-center">
+        <p>{this.props.title}</p>
         <button
           type="button"
           onClick={() => this.setState({ hasError: false })}
-          className="bg-primary text-on-primary px-5 py-2 rounded-lg font-bold"
+          className="rounded-mark bg-accent px-5 py-2 font-semibold text-accent-ink"
         >
           {this.props.retryLabel}
         </button>

@@ -38,7 +38,9 @@ export default function OptimizedPrompt({ result }: { result: OptimizationResult
     <div className={styles.improvedPanel}>
       <div className={styles.improvedHeader}>
         <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-[16px]">auto_awesome</span>
+          <span className="icon text-[16px]" aria-hidden>
+            edit_note
+          </span>
           <span className={styles.improvedTitle}>{tp('rewrittenOutput')}</span>
           <span className={styles.comparisonScoreTagOptimized}>
             {result.optimized.overall.toFixed(1)}/10
@@ -51,11 +53,15 @@ export default function OptimizedPrompt({ result }: { result: OptimizationResult
             className={styles.copyBtn}
             onClick={() => prompt.copy(result.optimized.prompt)}
           >
-            <span className="material-symbols-outlined text-[14px]">content_copy</span>
+            <span className="icon text-[14px]" aria-hidden>
+              content_copy
+            </span>
             <span>{prompt.copied ? tp('copiedPrompt') : tp('copyPrompt')}</span>
           </button>
           <button type="button" className={styles.copyBtn} onClick={copyReport}>
-            <span className="material-symbols-outlined text-[14px]">assignment</span>
+            <span className="icon text-[14px]" aria-hidden>
+              assignment
+            </span>
             <span>{report.copied ? tp('copiedReport') : tp('copyReport')}</span>
           </button>
         </div>

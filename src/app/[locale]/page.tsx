@@ -5,19 +5,14 @@ import PromptOptimizer from '@/features/prompt-optimizer/components/PromptOptimi
 
 export default function HomePage() {
   return (
-    <>
-      <div className="cyber-aurora" aria-hidden="true" />
+    <div className="flex min-h-screen flex-col">
+      <div className="ruled-page" aria-hidden="true" />
       <Navbar />
-      <main
-        id="top"
-        className="relative px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto pb-32"
-      >
-        <section className="text-center mb-32 relative">
-          <HeroSection />
-          <PromptOptimizer />
-        </section>
+      <main id="top" className="mx-auto w-full max-w-page flex-1 px-gutter pb-24 md:px-gutter-lg">
+        <HeroSection />
+        <PromptOptimizer />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

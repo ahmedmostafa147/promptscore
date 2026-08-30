@@ -59,8 +59,14 @@ const STRUCTURED_DATA = JSON.stringify({
   url: SITE_URL,
 });
 
+/*
+ * Aref Ruqaa is display-only; IBM Plex Sans Arabic carries every word of UI
+ * text. The Material Symbols axes must be listed alphabetically — the previous
+ * `wght,FILL` order returned a face whose ligatures never formed, which is why
+ * icons rendered as empty boxes.
+ */
 const FONT_URL =
-  'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:wght@100..800&family=Geist:wght@100..900&family=Aref+Ruqaa:wght@400;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap';
 
 export default async function RootLayout({
   children,
@@ -81,7 +87,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href={FONT_URL} rel="stylesheet" />
       </head>
-      <body className="font-body-base text-body-base selection:bg-primary/30 selection:text-primary">
+      <body className="font-sans text-body antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

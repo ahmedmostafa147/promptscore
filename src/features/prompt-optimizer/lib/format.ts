@@ -2,10 +2,14 @@ import { SCORE_THRESHOLDS } from './constants';
 
 export type ScoreBand = 'poor' | 'fair' | 'good';
 
+/*
+ * Marking-pen tones, kept in step with --color-mark-* in globals.css.
+ * They are read into inline styles, so they cannot be CSS variables here.
+ */
 const BAND_COLORS: Record<ScoreBand, string> = {
-  poor: '#f87171',
-  fair: '#f59e0b',
-  good: '#4adeaa',
+  poor: '#a93d2c',
+  fair: '#a97724',
+  good: '#2c6a4c',
 };
 
 export function scoreBand(score: number): ScoreBand {

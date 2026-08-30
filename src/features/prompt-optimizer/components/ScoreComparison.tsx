@@ -4,6 +4,10 @@ import { SCORE_DIMENSIONS } from '../lib/constants';
 import { scoreBand, scoreColor } from '../lib/format';
 import styles from './optimizer.module.css';
 
+/**
+ * One score sheet: the grade set large in the margin rail, the six
+ * dimensions measured on a ten-cell ruler beside it.
+ */
 function ScorePanel({
   label,
   analysis,
@@ -18,22 +22,23 @@ function ScorePanel({
   return (
     <div className={`${styles.panel} ${accent ? styles.panelAccent : ''}`}>
       <div className={styles.panelHeader}>
-        <span className={styles.panelTitle}>{label}</span>
         <span className={styles.overallScore} style={{ color: scoreColor(analysis.overall) }}>
           {analysis.overall.toFixed(1)}
-          <span style={{ fontSize: 11, marginInlineStart: 6, opacity: 0.7 }}>
-            {t(`bands.${scoreBand(analysis.overall)}`)}
-          </span>
         </span>
+        <span className={styles.panelTitle}>{label}</span>
+        <span className={styles.bandLabel}>{t(`bands.${scoreBand(analysis.overall)}`)}</span>
       </div>
+
       <div className={styles.panelBody}>
         {SCORE_DIMENSIONS.map((dimension) => {
           const value = analysis.scores[dimension];
+          const color = scoreColor(value);
+
           return (
             <div key={dimension} className={styles.dim}>
               <div className={styles.dimHeader}>
                 <span className={styles.dimName}>{t(`dims.${dimension}`)}</span>
-                <span style={{ color: scoreColor(value), fontSize: 12 }}>
+                <span className={styles.dimScore} style={{ color }}>
                   {value.toFixed(1)}
                 </span>
               </div>
@@ -47,7 +52,7 @@ function ScorePanel({
               >
                 <div
                   className={styles.barFill}
-                  style={{ width: `${value * 10}%`, background: scoreColor(value) }}
+                  style={{ width: `${value * 10}%`, background: color }}
                 />
               </div>
             </div>

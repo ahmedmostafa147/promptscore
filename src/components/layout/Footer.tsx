@@ -6,29 +6,22 @@ export default function Footer() {
   const t = useTranslations('Footer');
 
   return (
-    <footer className="bg-transparent text-secondary font-body-sm text-body-sm w-full py-margin-desktop border-t border-outline-variant/20">
-      <div className="flex flex-col md:flex-row justify-between items-center px-margin-desktop max-w-container-max mx-auto gap-8">
-        <div className="flex flex-col items-center md:items-start gap-4">
-          <span className="font-headline-md text-headline-md text-on-surface">PromptScore</span>
-          <p className="text-on-surface-variant opacity-80 max-w-xs text-center md:text-start">
-            {t('tagline')}
-          </p>
+    <footer className="border-t border-rule">
+      <div className="mx-auto flex max-w-page flex-col gap-6 px-gutter py-gutter-lg text-small md:flex-row md:items-center md:justify-between md:px-gutter-lg">
+        <div className="flex flex-col gap-1.5">
+          <span className="font-semibold text-ink">PromptScore</span>
+          <p className="max-w-xs text-ink-faint">{t('tagline')}</p>
         </div>
 
-        <nav className="flex flex-col gap-4" aria-label={t('linksTitle')}>
-          <span className="font-bold text-on-surface">{t('linksTitle')}</span>
+        <nav className="flex flex-wrap gap-5" aria-label={t('linksTitle')}>
           {LINKS.map((link) => (
-            <a
-              key={link}
-              href="#"
-              className="text-on-surface-variant hover:text-primary transition-colors opacity-80 hover:opacity-100"
-            >
+            <a key={link} href="#" className="text-ink-muted transition-colors hover:text-accent">
               {t(`links.${link}`)}
             </a>
           ))}
         </nav>
 
-        <p className="opacity-80 text-center md:text-end">{t('copyright', { year: new Date().getFullYear() })}</p>
+        <p className="text-ink-faint">{t('copyright', { year: new Date().getFullYear() })}</p>
       </div>
     </footer>
   );

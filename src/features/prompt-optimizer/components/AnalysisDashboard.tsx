@@ -38,7 +38,9 @@ export default function AnalysisDashboard({ result }: { result: OptimizationResu
             onClick={() => setActiveTab(tab.id)}
             className={`${styles.tabBtn} ${activeTab === tab.id ? styles.activeTab : ''}`}
           >
-            <span className="material-symbols-outlined text-[20px]">{tab.icon}</span>
+            <span className="icon text-[18px]" aria-hidden>
+              {tab.icon}
+            </span>
             <span>{t(`tabs.${tab.id}`)}</span>
           </button>
         ))}
@@ -52,7 +54,9 @@ export default function AnalysisDashboard({ result }: { result: OptimizationResu
             <div className={styles.comparisonGrid}>
               <div className={styles.comparisonCard}>
                 <div className={styles.comparisonCardHeader}>
-                  <span className="material-symbols-outlined text-[16px]">history</span>
+                  <span className="icon text-[16px]" aria-hidden>
+                    history
+                  </span>
                   <span>{t('comparison.original')}</span>
                   <span className={styles.comparisonScoreTag}>
                     {result.original.overall.toFixed(1)}/10

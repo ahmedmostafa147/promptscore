@@ -58,7 +58,9 @@ export default function RecentRunsDrawer({
       >
         <div className={styles.drawerHeader}>
           <div className="flex flex-col gap-1 text-start">
-            <span className={styles.subSectionLabel}>{t('recentRunsTitle')}</span>
+            <span className={styles.subSectionLabel} style={{ marginBlockEnd: 0 }}>
+              {t('recentRunsTitle')}
+            </span>
             <span className={styles.recentHint}>{t('recentRunsHint')}</span>
           </div>
 
@@ -67,28 +69,34 @@ export default function RecentRunsDrawer({
               <button
                 type="button"
                 onClick={onClearAll}
-                className="flex items-center gap-1 text-xs text-error/70 hover:text-error transition-colors px-3 py-1.5 rounded-full hover:bg-error/5 font-label-code"
+                className={styles.drawerClear}
               >
-                <span className="material-symbols-outlined text-[16px]">delete_sweep</span>
+                <span className="icon text-[15px]" aria-hidden>
+                  delete_sweep
+                </span>
                 {t('clearHistory')}
               </button>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full border border-outline/20 flex items-center justify-center hover:bg-black/5 transition-colors"
+              className={styles.drawerClose}
               aria-label={t('closeHistory')}
             >
-              <span className="material-symbols-outlined text-[20px]">close</span>
+              <span className="icon text-[18px]" aria-hidden>
+                close
+              </span>
             </button>
           </div>
         </div>
 
         <div className={styles.drawerBody}>
           {runs.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full py-16 gap-4 opacity-60">
-              <span className="material-symbols-outlined text-[48px] opacity-30">history</span>
-              <p className="text-sm">{t('noRecent')}</p>
+            <div className={styles.drawerEmpty}>
+              <span className="icon text-[40px] opacity-40" aria-hidden>
+                history_toggle_off
+              </span>
+              <p>{t('noRecent')}</p>
             </div>
           ) : (
             <div className={styles.drawerList}>
@@ -104,7 +112,7 @@ export default function RecentRunsDrawer({
                   >
                     <div className={styles.recentCardTop}>
                       <span className={styles.recentTypeIcon}>
-                        <span className="material-symbols-outlined text-[16px]">
+                        <span className="icon text-[15px]" aria-hidden>
                           {PROMPT_TYPE_ICONS[run.form.type]}
                         </span>
                       </span>
@@ -134,7 +142,9 @@ export default function RecentRunsDrawer({
                     className={styles.recentDeleteBtn}
                     aria-label={t('deleteRun')}
                   >
-                    <span className="material-symbols-outlined text-[16px]">close</span>
+                    <span className="icon text-[15px]" aria-hidden>
+                      close
+                    </span>
                   </button>
                 </div>
               ))}

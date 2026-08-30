@@ -1,142 +1,67 @@
 .nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   display: flex;
   align-items: center;
-  padding: 8px 16px;
-  margin-top: 10px;
-  margin-inline-start: 20px;
-  margin-inline-end: auto;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg2);
-  position: sticky;
-  top: 18px;
-  z-index: 100;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  width: fit-content;
+  padding: 0.875rem 1.25rem;
+  background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+  border-block-end: 1px solid var(--color-rule);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 48rem) {
   .nav {
-    margin-inline-start: 40px;
+    padding-inline: 2.5rem;
   }
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.625rem;
   text-decoration: none;
 }
 
+/*
+ * The mark is a three-cell ruler with two cells inked — the same scale the
+ * product draws every score on, reduced to its smallest legible form.
+ */
 .logoMark {
-  position: relative;
-  width: 32px;
-  height: 32px;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+  height: 1rem;
 }
 
-.logoCore {
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-  background: var(--accent);
-  transition: transform 0.2s ease;
+.logoCell {
+  width: 4px;
+  border-radius: 1px;
+  background: var(--color-accent);
 }
 
-.logoRing {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-  border: 2px solid var(--accent2);
-  transform: translate(6px, 6px);
-  z-index: 1;
-  pointer-events: none;
+.logoCell:nth-child(1) {
+  height: 0.5rem;
+}
+
+.logoCell:nth-child(2) {
+  height: 0.75rem;
+}
+
+.logoCell:nth-child(3) {
+  height: 1rem;
+  background: var(--color-rule-strong);
 }
 
 .brandText {
-  font-family: var(--sans);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
 }
 
 .brandText span {
-  color: var(--accent2);
+  color: var(--color-ink-faint);
+  font-weight: 400;
 }
-
-.navLinks {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.navLinks a {
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-size: 12px;
-  font-family: var(--mono);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  transition: color 0.15s ease;
-}
-
-.navLinks a:hover {
-  color: var(--accent);
-}
-
-.navActions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.iconBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: var(--mono);
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.iconBtn:hover {
-  background: var(--bg3);
-  color: var(--text);
-  border-color: var(--accent-border);
-}
-
-.navCta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 0 16px;
-  border-radius: 8px;
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  border: 1px solid transparent;
-  background: var(--accent);
-  color: #fff;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.navCta:hover {
-  background: #1d4ed8; /* darker blue */
-}
-

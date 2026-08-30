@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import styles from './optimizer.module.css';
 import { useOptimizer } from '../hooks/use-optimizer';
 import AnalysisDashboard from './AnalysisDashboard';
 import AnalysisProgress from './AnalysisProgress';
@@ -28,7 +29,7 @@ export default function PromptOptimizer() {
     useOptimizer(scrollToResults);
 
   return (
-    <div id="tool" className="relative z-10 w-full">
+    <div id="tool" className="w-full">
       <PromptInput
         form={form}
         setField={setField}
@@ -52,7 +53,7 @@ export default function PromptOptimizer() {
       <div aria-live="polite">{loading && <AnalysisProgress step={step} />}</div>
 
       {result && (
-        <div ref={resultsRef} aria-live="polite">
+        <div ref={resultsRef} className={styles.results} aria-live="polite">
           <ErrorBoundary title={t('title')} retryLabel={t('retry')}>
             <AnalysisDashboard result={result} />
           </ErrorBoundary>

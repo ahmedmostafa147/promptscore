@@ -20,10 +20,16 @@ export default function ResultsSummary({ result }: { result: OptimizationResult 
 
         <div className={styles.summaryCard}>
           <span className={styles.summaryLabel}>{t('resultsSummary.scoreDelta')}</span>
-          <strong className={styles.summaryValue}>{formatDelta(delta)}</strong>
-          <p>
-            {t('resultsSummary.original')} {original.overall.toFixed(1)} →{' '}
-            {t('resultsSummary.optimized')} {optimized.overall.toFixed(1)}
+          <strong className={styles.numLarge}>{formatDelta(delta)}</strong>
+          {/* Two labelled scores rather than an arrow, which mirrors unhelpfully in RTL. */}
+          <p className={styles.deltaFromTo}>
+            <span>
+              {t('resultsSummary.original')} <span className={styles.num}>{original.overall.toFixed(1)}</span>
+            </span>
+            <span aria-hidden>·</span>
+            <span>
+              {t('resultsSummary.optimized')} <span className={styles.num}>{optimized.overall.toFixed(1)}</span>
+            </span>
           </p>
         </div>
 

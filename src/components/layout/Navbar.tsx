@@ -5,8 +5,9 @@ export default function Navbar() {
     <header className={styles.nav}>
       <a href="#top" className={styles.brand}>
         <span className={styles.logoMark} aria-hidden="true">
-          <span className={styles.logoCore} />
-          <span className={styles.logoRing} />
+          <span className={styles.logoCell} />
+          <span className={styles.logoCell} />
+          <span className={styles.logoCell} />
         </span>
         <span className={styles.brandText}>
           Prompt<span>Score</span>
