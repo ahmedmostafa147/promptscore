@@ -1,17 +1,12 @@
 import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/site';
+import { routing } from '@/i18n/routing';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://promptscore.app';
-  return [
-    {
-      url: `${baseUrl}/en`,
-      lastModified: new Date(),
-      alternates: { languages: { ar: `${baseUrl}/ar` } },
-    },
-    {
-      url: `${baseUrl}/ar`,
-      lastModified: new Date(),
-      alternates: { languages: { en: `${baseUrl}/en` } },
-    },
-  ];
+  return routing.locales.map((locale) => ({
+    url: `${SITE_URL}/${locale}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly' as const,
+    priority: 1,
+  }));
 }

@@ -1,8 +1,10 @@
 import createMiddleware from 'next-intl/middleware';
-import {routing} from './i18n/routing';
+import { routing } from './i18n/routing';
 
+/** Next.js 16 reads request middleware from `proxy.ts`. */
 export default createMiddleware(routing);
 
 export const config = {
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)']
+  // Skip API routes, Next internals, and anything with a file extension.
+  matcher: ['/((?!api|_next|_vercel|.*\..*).*)'],
 };

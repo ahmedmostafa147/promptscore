@@ -1,17 +1,20 @@
-import Navbar from "@/components/navbar/Navbar";
-import HeroSection from "@/components/hero/HeroSection";
-import ToolSection from "@/components/tool/ToolSection";
-import Footer from "@/components/Footer";
+import Footer from '@/components/layout/Footer';
+import HeroSection from '@/components/layout/HeroSection';
+import Navbar from '@/components/layout/Navbar';
+import PromptOptimizer from '@/features/prompt-optimizer/components/PromptOptimizer';
 
-export default function Home() {
+export default function HomePage() {
   return (
     <>
-      <div className="cyber-aurora" aria-hidden="true"></div>
+      <div className="cyber-aurora" aria-hidden="true" />
       <Navbar />
-      <main className="relative px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto pb-32 pt-0">
+      <main
+        id="top"
+        className="relative px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto pb-32"
+      >
         <section className="text-center mb-32 relative">
           <HeroSection />
-          <ToolSection />
+          <PromptOptimizer />
         </section>
       </main>
       <Footer />

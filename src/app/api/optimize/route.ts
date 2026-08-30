@@ -1,48 +1,48 @@
-import { NextRequest, NextResponse } from "next/server";
-import { promptService } from "@/lib/prompt/prompt.service";
+import { NextResponse, type NextRequest } from 'next/server';
 
+import { BadRequestError, toErrorResponse } from '@/server/http/api-error';
+import { RATE_LIMIT, checkRateLimit, clientIdFrom } from '@/server/http/rate-limit';
+import { getOptimizerService } from '@/server/optimizer/optimizer.service';
+import { parseOptimizeRequest } from '@/server/optimizer/request';
+import { getStatsService } from '@/server/stats/stats.service';
+
+/** Four sequential-ish LLM calls; the platform default of 15s is not enough. */
 export const maxDuration = 60;
 
-export async function GET() {
-  const geminiKey = process.env.GEMINI_API_KEY;
-  const openRouterKey = process.env.OPENROUTER_API_KEY;
+export async function POST(request: NextRequest) {
+  const limit = checkRateLimit(clientIdFrom(request.headers));
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many requests' },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': String(limit.retryAfterSeconds),
+          'X-RateLimit-Limit': String(RATE_LIMIT.limit),
+          'X-RateLimit-Remaining': '0',
+        },
+      },
+    );
+  }
 
-  return NextResponse.json({
-    ok: true,
-    geminiConfigured: !!geminiKey,
-    openRouterConfigured: !!openRouterKey,
-  });
-}
-
-export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const promptType =
-      body.type === "image" || body.type === "video" ? body.type : "text";
-
-    if (!body.prompt || body.prompt.trim().length < 10) {
-      return NextResponse.json({ error: "Prompt too short" }, { status: 400 });
-    }
-
-    const result = await promptService.optimize(body.prompt, promptType, {
-      useCase: body.useCase,
-      targetModel: body.targetModel,
-      objective: body.objective,
-      audience: body.audience,
-      constraints: body.constraints,
-      outputFormat: body.outputFormat,
-      tone: body.tone,
-      language: body.language,
-      focusAreas: body.focusAreas,
+    const body = await request.json().catch(() => {
+      throw new BadRequestError('Request body is not valid JSON');
     });
 
-    return NextResponse.json(result);
-  } catch (err: unknown) {
-    console.error("[Optimize Route Error]:", err);
-    const msg = err instanceof Error ? err.message : "Internal Server Error";
-    return NextResponse.json(
-      { error: msg },
-      { status: 500 }
-    );
+    const { prompt, type, ...options } = parseOptimizeRequest(body);
+    const result = await getOptimizerService().optimize(prompt, type, options);
+
+    // Stats are advisory; a failure here must not fail the optimization.
+    await getStatsService().recordOptimization(result.delta);
+
+    return NextResponse.json(result, {
+      headers: {
+        'X-RateLimit-Limit': String(RATE_LIMIT.limit),
+        'X-RateLimit-Remaining': String(limit.remaining),
+      },
+    });
+  } catch (error) {
+    return toErrorResponse(error);
   }
 }
