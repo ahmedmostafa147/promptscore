@@ -2,7 +2,7 @@ import { GeminiProvider } from './providers/gemini';
 import { LlmError, type LlmProvider, type LlmRequest } from './types';
 
 export { LlmError } from './types';
-export type { LlmErrorCode, LlmRequest } from './types';
+export type { LlmErrorCode, LlmProvider, LlmRequest } from './types';
 
 const DEFAULTS: Omit<LlmRequest, 'system' | 'user'> = {
   temperature: 0.1,

@@ -3,38 +3,41 @@ import {
   PROMPT_MIN_LENGTH,
   type NormalizedOptions,
   type OptimizationResult,
-  type PromptAnalysis,
-  type PromptInsights,
   type PromptOptions,
   type PromptType,
 } from '@/shared/prompt';
 
+import { cacheKey, withCache } from './cache';
 import { extractJson } from './json';
 import {
   buildFallbackInsights,
   insightsAreComplete,
-  normalizeAnalysis,
-  normalizeInsights,
+  normalizeJudgement,
   normalizeOptions,
+  type Judgement,
 } from './normalizers';
-import { getAnalyzerSystemPrompt, getAnalyzerUserPrompt } from './prompts/analyzer.prompt';
-import { getInsightsSystemPrompt, getInsightsUserPrompt } from './prompts/insights.prompt';
+import { getJudgeSystemPrompt, getJudgeUserPrompt } from './prompts/judge.prompt';
 import { getRewriterSystemPrompt, getRewriterUserPrompt } from './prompts/rewriter.prompt';
 import { withRetry } from './retry';
 
-/** Per-stage sampling settings. Scoring is near-deterministic; rewriting is not. */
+/**
+ * Per-stage sampling settings. Rewriting is generative; judging is not.
+ * The judge emits both score sets plus every insight field, so it needs a
+ * larger output budget than either of the calls it replaced.
+ */
 const CALL_CONFIG = {
-  score: { temperature: 0.1, maxOutputTokens: 3072, json: true, timeoutMs: 25_000 },
   rewrite: { temperature: 0.6, maxOutputTokens: 4096, json: false, timeoutMs: 35_000 },
-  insights: { temperature: 0.3, maxOutputTokens: 4096, json: true, timeoutMs: 30_000 },
+  judge: { temperature: 0.1, maxOutputTokens: 6144, json: true, timeoutMs: 40_000 },
 } as const;
 
 /**
- * Runs the four-call optimization pipeline:
- *   1. score the original prompt  ┐ in parallel
- *   2. rewrite the prompt         ┘
- *   3. score the rewrite
- *   4. derive comparative insights (falls back to a deterministic set on failure)
+ * Runs the two-call optimization pipeline:
+ *   1. rewrite the prompt
+ *   2. score original and rewrite together, and derive comparative insights
+ *
+ * Scoring both prompts in one call is what makes their scores comparable:
+ * two independent absolute scorings drift, and measurably favoured the rewrite
+ * on every dimension regardless of the rubric.
  */
 export class OptimizerService {
   constructor(private readonly llm: LlmClient = getLlmClient()) {}
@@ -44,27 +47,37 @@ export class OptimizerService {
     type: PromptType,
     rawOptions: PromptOptions = {},
   ): Promise<OptimizationResult> {
-    if (prompt.trim().length < PROMPT_MIN_LENGTH) {
+    const trimmed = prompt.trim();
+    if (trimmed.length < PROMPT_MIN_LENGTH) {
       throw new Error('Prompt too short');
     }
 
     const options = normalizeOptions(rawOptions);
 
-    const [originalAnalysis, optimizedPrompt] = await Promise.all([
-      this.score(type, prompt, options),
-      this.rewrite(type, prompt, options),
-    ]);
+    return withCache(cacheKey(trimmed, type, options), () =>
+      this.run(trimmed, type, options),
+    );
+  }
 
-    const optimizedAnalysis = await this.score(type, optimizedPrompt, options);
-
-    const insights = await this.insights(
-      type, prompt, optimizedPrompt, options, originalAnalysis, optimizedAnalysis,
+  private async run(
+    prompt: string,
+    type: PromptType,
+    options: NormalizedOptions,
+  ): Promise<OptimizationResult> {
+    const optimizedPrompt = await this.rewrite(type, prompt, options);
+    const { original, optimized, insights } = await this.judge(
+      type,
+      prompt,
+      optimizedPrompt,
+      options,
     );
 
     return {
-      original: { prompt, ...originalAnalysis },
-      optimized: { prompt: optimizedPrompt, ...optimizedAnalysis },
-      insights,
+      original: { prompt, ...original },
+      optimized: { prompt: optimizedPrompt, ...optimized },
+      insights: insightsAreComplete(insights)
+        ? insights
+        : buildFallbackInsights(type, options, original, optimized),
       context: {
         type,
         useCase: options.useCase,
@@ -73,24 +86,8 @@ export class OptimizerService {
         language: options.language,
         focusAreas: options.focusAreas,
       },
-      delta: Number((optimizedAnalysis.overall - originalAnalysis.overall).toFixed(1)),
+      delta: Number((optimized.overall - original.overall).toFixed(1)),
     };
-  }
-
-  private async score(
-    type: PromptType,
-    prompt: string,
-    options: NormalizedOptions,
-  ): Promise<PromptAnalysis> {
-    const text = await withRetry('score', () =>
-      this.llm.complete(
-        getAnalyzerSystemPrompt(),
-        getAnalyzerUserPrompt(type, prompt, options),
-        CALL_CONFIG.score,
-      ),
-    );
-
-    return normalizeAnalysis(extractJson(text));
   }
 
   private async rewrite(
@@ -110,37 +107,21 @@ export class OptimizerService {
     return text.replace(/```[\w-]*|```/g, '').trim();
   }
 
-  /** Never throws: a failed or sparse insights call degrades to the fallback. */
-  private async insights(
+  private async judge(
     type: PromptType,
     original: string,
-    optimized: string,
+    rewritten: string,
     options: NormalizedOptions,
-    originalAnalysis: PromptAnalysis,
-    optimizedAnalysis: PromptAnalysis,
-  ): Promise<PromptInsights> {
-    const fallback = () =>
-      buildFallbackInsights(type, options, originalAnalysis, optimizedAnalysis);
+  ): Promise<Judgement> {
+    const text = await withRetry('judge', () =>
+      this.llm.complete(
+        getJudgeSystemPrompt(),
+        getJudgeUserPrompt(type, original, rewritten, options),
+        CALL_CONFIG.judge,
+      ),
+    );
 
-    try {
-      const text = await withRetry('insights', () =>
-        this.llm.complete(
-          getInsightsSystemPrompt(),
-          getInsightsUserPrompt(
-            type, original, optimized, options, originalAnalysis, optimizedAnalysis,
-          ),
-          CALL_CONFIG.insights,
-        ),
-      );
-
-      const insights = normalizeInsights(
-        extractJson(text), originalAnalysis, optimizedAnalysis,
-      );
-      return insightsAreComplete(insights) ? insights : fallback();
-    } catch (error) {
-      console.error('[optimizer] insights failed, using fallback', error);
-      return fallback();
-    }
+    return normalizeJudgement(extractJson(text));
   }
 }
 

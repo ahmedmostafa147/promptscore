@@ -65,6 +65,28 @@ export function normalizeAnalysis(raw: unknown): PromptAnalysis {
   };
 }
 
+/** Everything the single judgement call produces. */
+export interface Judgement {
+  original: PromptAnalysis;
+  optimized: PromptAnalysis;
+  insights: PromptInsights;
+}
+
+/**
+ * Coerces the combined judgement payload into both analyses plus insights.
+ *
+ * The judge is asked for `issues`/`strengths` on the original only: the UI
+ * never renders them for the rewrite, and `watchOutFor` already carries its
+ * risks. They normalize to empty arrays, which every consumer already handles.
+ */
+export function normalizeJudgement(raw: unknown): Judgement {
+  const record = asRecord(raw);
+  const original = normalizeAnalysis(record.original);
+  const optimized = normalizeAnalysis(record.rewrite);
+
+  return { original, optimized, insights: normalizeInsights(record, original, optimized) };
+}
+
 export function normalizeInsights(
   raw: unknown,
   original: PromptAnalysis,

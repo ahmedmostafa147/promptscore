@@ -5,6 +5,7 @@ import {
   insightsAreComplete,
   normalizeAnalysis,
   normalizeInsights,
+  normalizeJudgement,
   normalizeOptions,
   verdictFor,
 } from '@/server/optimizer/normalizers';
@@ -108,5 +109,51 @@ describe('buildFallbackInsights', () => {
     const analysis = normalizeAnalysis({ overall: 5 });
     const insights = buildFallbackInsights('text', normalizeOptions({}), analysis, analysis);
     expect(insightsAreComplete(insights)).toBe(true);
+  });
+});
+
+describe('normalizeJudgement', () => {
+  const payload = {
+    original: {
+      scores: { clarity: 6, specificity: 3, constraints: 2, context: 4, edge_safety: 3, efficiency: 7 },
+      overall: 4.2,
+      issues: ['no length given', 'no audience', 'no constraints'],
+      strengths: ['clear goal', 'short', 'easy to edit'],
+    },
+    rewrite: {
+      scores: { clarity: 9, specificity: 8, constraints: 9, context: 7, edge_safety: 7, efficiency: 5 },
+      overall: 7.5,
+    },
+    verdict: 'Strong draft',
+    summary: 'Structure improved; efficiency regressed.',
+    recommendations: ['name the product'],
+    promptBlueprint: [{ section: 'Role', purpose: 'bounds the model' }],
+    testCases: [{ title: 'typical', input: 'a request', expectedBehavior: 'follows format' }],
+  };
+
+  it('splits the payload into both analyses and insights', () => {
+    const { original, optimized, insights } = normalizeJudgement(payload);
+    expect(original.overall).toBe(4.2);
+    expect(optimized.overall).toBe(7.5);
+    expect(insights.verdict).toBe('Strong draft');
+  });
+
+  it('keeps issues and strengths on the original only', () => {
+    const { original, optimized } = normalizeJudgement(payload);
+    expect(original.issues).toHaveLength(3);
+    expect(optimized.issues).toEqual([]);
+    expect(optimized.strengths).toEqual([]);
+  });
+
+  it('preserves a dimension that regressed rather than clamping it upward', () => {
+    const { original, optimized } = normalizeJudgement(payload);
+    expect(optimized.scores.efficiency).toBeLessThan(original.scores.efficiency);
+  });
+
+  it('survives an empty payload with a renderable shape', () => {
+    const { original, optimized, insights } = normalizeJudgement({});
+    expect(original.overall).toBe(0);
+    expect(optimized.overall).toBe(0);
+    expect(insights.verdict).toBe('Needs more work');
   });
 });

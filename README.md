@@ -46,7 +46,7 @@ src/
 ├── shared/                 Domain model shared by client and server
 ├── server/                 Server-only code (never imported by components)
 │   ├── llm/                Provider chain (Gemini), typed errors, retry-aware
-│   ├── optimizer/          The pipeline: prompts, parsing, normalising, retry
+│   ├── optimizer/          The pipeline: prompts, parsing, normalising, retry, cache
 │   ├── http/               Rate limiting and error-to-HTTP mapping
 │   └── stats/              Best-effort optimization counter
 ├── features/               Self-contained product features
@@ -61,17 +61,23 @@ Nothing under `server/` may be imported from a component.
 
 ### The optimization pipeline
 
-`POST /api/optimize` makes four LLM calls:
+`POST /api/optimize` makes two LLM calls:
 
-1. Score the original prompt ┐ in parallel
-2. Rewrite the prompt ┘
-3. Score the rewrite
-4. Derive comparative insights
+1. **Rewrite** the prompt.
+2. **Judge**: score the original and the rewrite together against one rubric, and
+   derive the comparative insights, blueprint, and test cases.
 
-Step 4 degrades to a deterministic fallback if the model fails or returns a sparse
-response, so a result is always renderable. Every model reply passes through
-`server/optimizer/json.ts` (tolerant extraction) and `normalizers.ts` (shape coercion)
-before reaching the UI — components never index into raw model output.
+Scoring both prompts in a single call is a correctness requirement, not just a cost
+saving. Two independent absolute scorings have no shared reference and drift apart;
+in practice they also produced a clear halo effect, rating a four-times-longer
+rewrite *higher* on token efficiency than the one-line original. The judge prompt
+therefore states the efficiency rubric in terms of redundancy rather than length,
+and instructs the model that a rewrite may legitimately score lower on a dimension.
+
+If the judge fails or returns a sparse response, the insights degrade to a
+deterministic fallback so a result is always renderable. Every model reply passes
+through `server/optimizer/json.ts` (tolerant extraction) and `normalizers.ts` (shape
+coercion) before reaching the UI — components never index into raw model output.
 
 ### Adding a locale
 
@@ -88,6 +94,11 @@ interpolated into the prompt templates; only their labels are translated.
   `8 × instances`. Swap in a shared store there if an exact global limit is needed.
 - **Client IP** comes from `x-forwarded-for`, which is only trustworthy behind a proxy
   that overwrites it (Vercel, Cloudflare, most load balancers).
+- **Caching** (`server/optimizer/cache.ts`) is in-process, keyed on the prompt plus
+  every normalized option, with a one-hour TTL and a 200-entry cap. Repeat requests
+  make zero LLM calls, and concurrent identical requests share one in-flight run.
+  Like the rate limiter it is per-instance, so it lowers cost without guaranteeing a
+  global hit rate.
 - **Stats** are best-effort. They are held in memory and mirrored to `data/stats.json`
   when the filesystem is writable; serverless runtimes are read-only and ephemeral, so
   treat the numbers as per-instance. Use a database if durable counts matter.
