@@ -1,5 +1,4 @@
 import { GeminiProvider } from './providers/gemini';
-import { OpenAiCompatibleProvider } from './providers/openai-compatible';
 import { LlmError, type LlmProvider, type LlmRequest } from './types';
 
 export { LlmError } from './types';
@@ -13,36 +12,13 @@ const DEFAULTS: Omit<LlmRequest, 'system' | 'user'> = {
 };
 
 /**
- * Builds the provider chain in preference order: Groq (fastest), then Gemini
- * direct, then OpenRouter as a broad fallback. Unconfigured providers are
- * dropped rather than attempted.
+ * Builds the provider chain. Gemini is the only provider today; the list is
+ * tried in order and unconfigured entries are dropped rather than attempted,
+ * so adding another provider is a single entry here.
  */
 function buildProviders(): LlmProvider[] {
   return [
-    new OpenAiCompatibleProvider({
-      name: 'groq',
-      apiKey: process.env.GROQ_API_KEY ?? '',
-      endpoint: 'https://api.groq.com/openai/v1/chat/completions',
-      models: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
-    }),
     new GeminiProvider(process.env.GEMINI_API_KEY ?? '', ['gemini-2.5-flash', 'gemini-3.6-flash']),
-    new OpenAiCompatibleProvider({
-      name: 'openrouter',
-      apiKey: process.env.OPENROUTER_API_KEY ?? '',
-      endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-      models: [
-        'google/gemini-2.5-flash',
-        'openai/gpt-oss-120b',
-        'deepseek/deepseek-chat-v3-0324:free',
-      ],
-      // OpenRouter routes across the whole list itself; one request covers all.
-      multiModel: true,
-      extraBody: { route: 'fallback' },
-      extraHeaders: {
-        'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL ?? 'https://promptscore.app',
-        'X-Title': 'PromptScore',
-      },
-    }),
   ].filter((provider) => provider.isConfigured);
 }
 

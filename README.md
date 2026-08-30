@@ -18,14 +18,10 @@ cp .env.example .env
 npm run dev
 ```
 
-At least one LLM key is required in `.env`. The server tries providers in order and skips
-any that are unconfigured:
-
-| Variable | Provider | Notes |
-| --- | --- | --- |
-| `GROQ_API_KEY` | Groq | Tried first — lowest latency |
-| `GEMINI_API_KEY` | Google Generative Language | Tried second |
-| `OPENROUTER_API_KEY` | OpenRouter | Last-resort fallback, routes across several models |
+`GEMINI_API_KEY` is required in `.env` — get one at
+[aistudio.google.com/apikey](https://aistudio.google.com/apikey). Gemini is the only
+provider; `server/llm/index.ts` keeps a provider list, so adding another is one entry
+there plus a class under `server/llm/providers/`.
 
 `NEXT_PUBLIC_SITE_URL` is optional and only affects metadata, `sitemap.xml`, and `robots.txt`.
 
@@ -49,7 +45,7 @@ src/
 │   └── api/                POST /api/optimize, GET /api/stats
 ├── shared/                 Domain model shared by client and server
 ├── server/                 Server-only code (never imported by components)
-│   ├── llm/                Provider chain: Groq → Gemini → OpenRouter
+│   ├── llm/                Provider chain (Gemini), typed errors, retry-aware
 │   ├── optimizer/          The pipeline: prompts, parsing, normalising, retry
 │   ├── http/               Rate limiting and error-to-HTTP mapping
 │   └── stats/              Best-effort optimization counter
