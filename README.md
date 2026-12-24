@@ -1,3 +1,5 @@
+![PromptScore](docs/banner.jpg)
+
 # PromptScore
 
 Score, rewrite, and compare AI prompts for text, image, and video workflows.
