@@ -2,6 +2,8 @@
 
 # PromptScore
 
+[![Tests](https://github.com/ahmedmostafa147/promptscore/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ahmedmostafa147/promptscore/actions/workflows/tests.yml)
+
 Score, rewrite, and compare AI prompts for text, image, and video workflows.
 
 Paste a prompt, and PromptScore grades it across six dimensions, rewrites it, grades the
