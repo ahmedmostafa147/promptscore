@@ -117,3 +117,7 @@ and formatting.
 ```bash
 npm test
 ```
+
+## License
+
+[MIT](LICENSE)
